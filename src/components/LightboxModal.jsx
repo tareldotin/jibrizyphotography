@@ -90,14 +90,14 @@ export default function LightboxModal({ photo, photos, collectionName, onClose, 
                   <button
                     onClick={() => onNavigate(-1)}
                     aria-label="Previous"
-                    className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full ios-glass-pill flex items-center justify-center text-white hover:bg-white/25 transition-all cursor-pointer"
+                    className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full ios-glass-pill flex items-center justify-center text-slate-950 hover:bg-white transition-all cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     onClick={() => onNavigate(1)}
                     aria-label="Next"
-                    className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full ios-glass-pill flex items-center justify-center text-white hover:bg-white/25 transition-all cursor-pointer"
+                    className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full ios-glass-pill flex items-center justify-center text-slate-950 hover:bg-white transition-all cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>

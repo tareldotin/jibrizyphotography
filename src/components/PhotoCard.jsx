@@ -76,7 +76,7 @@ export default function PhotoCard({ photo, index = 0, onSelect, onNotify, collec
             <button
               onClick={() => sharePhoto(photo, onNotify)}
               title="Share Photo"
-              className="w-9 h-9 rounded-full ios-glass-pill flex items-center justify-center text-white/90 hover:bg-white/25 hover:scale-105 transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full ios-glass-pill flex items-center justify-center text-slate-950 hover:bg-white hover:scale-105 transition-all cursor-pointer"
             >
               <Share2 className="w-4 h-4" />
             </button>
