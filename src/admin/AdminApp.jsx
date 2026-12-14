@@ -291,6 +291,47 @@ export default function AdminApp() {
     return file;
   };
 
+  const sendUploadBatch = (targetBase, batchFiles) =>
+    new Promise((resolve, reject) => {
+      const fd = new FormData();
+      for (const file of batchFiles) {
+        fd.append('photos', file);
+      }
+      fd.append('collectionId', uploadMeta.collectionId);
+      fd.append('device', uploadMeta.device);
+      fd.append('caption', uploadMeta.caption);
+      fd.append('customTitle', uploadMeta.customTitle);
+      fd.append('trending', String(uploadMeta.trending));
+      fd.append('featured', String(uploadMeta.featured));
+      fd.append('newArrival', String(uploadMeta.newArrival));
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${targetBase}/api/photos/upload`);
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          setUploadProgress(Math.round((e.loaded / e.total) * 100));
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(JSON.parse(xhr.responseText));
+        } else {
+          try {
+            const err = JSON.parse(xhr.responseText);
+            reject(new Error(err.error || 'Upload failed'));
+          } catch {
+            reject(new Error('Upload failed'));
+          }
+        }
+      };
+
+      xhr.onerror = () => reject(new Error('Network error during upload'));
+      xhr.send(fd);
+    });
+
   const handleUpload = async () => {
     if (!selectedFiles.length || uploading) return;
     const targetBase = await resolveWriteBase();
@@ -303,54 +344,28 @@ export default function AdminApp() {
     setUploadProgress(5);
     setLastResults([]);
 
-    const optimizedFiles = await Promise.all(selectedFiles.map(preCompressForFastUpload));
-    const fd = new FormData();
-    for (const file of optimizedFiles) {
-      fd.append('photos', file);
+    try {
+      const optimizedFiles = await Promise.all(selectedFiles.map(preCompressForFastUpload));
+      const isCloud = targetBase.includes('vercel.app');
+      const batchSize = isCloud ? 3 : optimizedFiles.length;
+      const allCreated = [];
+
+      for (let i = 0; i < optimizedFiles.length; i += batchSize) {
+        const batch = optimizedFiles.slice(i, i + batchSize);
+        const res = await sendUploadBatch(targetBase, batch);
+        if (res.photos) allCreated.push(...res.photos);
+      }
+
+      setLastResults(allCreated);
+      setSelectedFiles([]);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      await fetchGallery(targetBase);
+      notify(`Published ${allCreated.length} photo(s) to live website!`);
+    } catch (err) {
+      notify(err.message || 'Upload failed. Check connection or login.');
+    } finally {
+      setUploading(false);
     }
-    fd.append('collectionId', uploadMeta.collectionId);
-    fd.append('device', uploadMeta.device);
-    fd.append('caption', uploadMeta.caption);
-    fd.append('customTitle', uploadMeta.customTitle);
-    fd.append('trending', String(uploadMeta.trending));
-    fd.append('featured', String(uploadMeta.featured));
-    fd.append('newArrival', String(uploadMeta.newArrival));
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${targetBase}/api/photos/upload`);
-    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) {
-        setUploadProgress(Math.round((e.loaded / e.total) * 100));
-      }
-    };
-
-    xhr.onload = () => {
-      setUploading(false);
-      if (xhr.status >= 200 && xhr.status < 300) {
-        const res = JSON.parse(xhr.responseText);
-        setLastResults(res.photos || []);
-        setSelectedFiles([]);
-        if (fileInputRef.current) fileInputRef.current.value = '';
-        fetchGallery(targetBase);
-        notify(`Published ${res.photos?.length || 0} photo(s) to live website!`);
-      } else {
-        try {
-          const err = JSON.parse(xhr.responseText);
-          notify(err.error || 'Upload failed. Check connection or login.');
-        } catch {
-          notify('Upload failed. Check connection or login.');
-        }
-      }
-    };
-
-    xhr.onerror = () => {
-      setUploading(false);
-      notify('Network error during upload');
-    };
-
-    xhr.send(fd);
   };
 
   const toggleFlag = async (photo, field) => {

@@ -153,6 +153,26 @@ function ensureCloudWritable(res) {
   return true;
 }
 
+app.get('/uploads/:file', async (req, res) => {
+  const safeFile = path.basename(req.params.file);
+  const localPath = path.join(process.cwd(), 'public', 'uploads', safeFile);
+  if (fs.existsSync(localPath)) {
+    return res.sendFile(localPath);
+  }
+  try {
+    const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/public/uploads/${encodeURIComponent(safeFile)}`;
+    const headers = GITHUB_TOKEN ? { Authorization: `Bearer ${GITHUB_TOKEN}` } : {};
+    const ghRes = await fetch(rawUrl, { headers });
+    if (!ghRes.ok) return res.status(404).end();
+    const buf = Buffer.from(await ghRes.arrayBuffer());
+    res.setHeader('Content-Type', 'image/webp');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.send(buf);
+  } catch {
+    return res.status(404).end();
+  }
+});
+
 app.get('/api/gallery', async (_req, res) => {
   const db = await readGitHubDB();
   res.json({
