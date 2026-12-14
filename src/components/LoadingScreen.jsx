@@ -6,9 +6,12 @@ export default function LoadingScreen({ siteName, tagline, onComplete }) {
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(true);
 
+  const brandText = siteName || 'Jibrizy Photography';
+  const letters = Array.from(brandText);
+
   useEffect(() => {
     const start = performance.now();
-    const duration = 1650;
+    const duration = 2100;
     let raf;
 
     const tick = (now) => {
@@ -20,8 +23,8 @@ export default function LoadingScreen({ siteName, tagline, onComplete }) {
       } else {
         setTimeout(() => {
           setVisible(false);
-          setTimeout(() => onComplete?.(), 500);
-        }, 180);
+          setTimeout(() => onComplete?.(), 550);
+        }, 220);
       }
     };
 
@@ -35,27 +38,35 @@ export default function LoadingScreen({ siteName, tagline, onComplete }) {
         <motion.div
           key="pro-loader"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.04, filter: 'blur(12px)' }}
+          exit={{ opacity: 0, scale: 1.03, filter: 'blur(12px)' }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#f6f8fc] overflow-hidden px-6"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white/75 backdrop-blur-2xl overflow-hidden px-6"
         >
-          {/* Ambient glass orbs */}
+          {/* Live Running Low-Opacity Gradient Orbs */}
           <motion.div
-            animate={{ scale: [1, 1.18, 1], opacity: [0.45, 0.7, 0.45] }}
-            transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute w-[340px] h-[340px] rounded-full bg-sky-300/35 blur-[110px]"
+            animate={{
+              x: ['-12%', '14%', '-8%', '-12%'],
+              y: ['-8%', '12%', '-10%', '-8%'],
+              scale: [1, 1.22, 0.95, 1],
+            }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute w-[420px] h-[420px] rounded-full bg-gradient-to-tr from-sky-300/25 via-cyan-200/20 to-transparent blur-[95px] pointer-events-none"
           />
           <motion.div
-            animate={{ scale: [1.1, 0.95, 1.1], opacity: [0.35, 0.6, 0.35] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute w-[300px] h-[300px] rounded-full bg-violet-300/30 blur-[110px] translate-x-20 translate-y-12"
+            animate={{
+              x: ['15%', '-14%', '10%', '15%'],
+              y: ['10%', '-12%', '8%', '10%'],
+              scale: [1.1, 0.92, 1.18, 1.1],
+            }}
+            transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute w-[380px] h-[380px] rounded-full bg-gradient-to-bl from-violet-300/25 via-emerald-200/20 to-transparent blur-[100px] pointer-events-none"
           />
 
           {/* Camera Aperture Glass Ring */}
           <motion.div
-            initial={{ scale: 0.75, opacity: 0 }}
+            initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex flex-col items-center text-center"
           >
             <div className="relative w-28 h-28 flex items-center justify-center mb-7">
@@ -74,20 +85,33 @@ export default function LoadingScreen({ siteName, tagline, onComplete }) {
               </div>
             </div>
 
-            <motion.h1
-              initial={{ y: 14, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.15, duration: 0.55 }}
-              className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950"
+            {/* Letter-by-Letter Animated Title */}
+            <h1
+              aria-label={brandText}
+              className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-slate-950 flex flex-wrap justify-center"
             >
-              {siteName || 'Jibrizy Photography'}
-            </motion.h1>
+              {letters.map((char, idx) => (
+                <motion.span
+                  key={idx}
+                  initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{
+                    delay: 0.1 + idx * 0.04,
+                    duration: 0.45,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="inline-block"
+                >
+                  {char === ' ' ? '\u00A0' : char}
+                </motion.span>
+              ))}
+            </h1>
 
             <motion.div
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.28, duration: 0.55 }}
-              className="mt-2.5 ios-glass-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tracking-wide text-slate-800"
+              transition={{ delay: 0.65, duration: 0.5 }}
+              className="mt-3 ios-glass-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tracking-wide text-slate-800"
             >
               {tagline || 'Shoot on Samsung S25 Ultra'}
             </motion.div>
