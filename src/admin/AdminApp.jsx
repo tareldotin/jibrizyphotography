@@ -32,8 +32,11 @@ function formatBytes(bytes) {
 function getDefaultWebsiteUrl() {
   const saved = localStorage.getItem('jibrizy_website_url');
   if (saved) return saved;
-  const host = window.location.hostname || 'localhost';
-  return `http://${host}:3000`;
+  if (window.location.port === '4000') {
+    const host = window.location.hostname || 'localhost';
+    return `http://${host}:3000`;
+  }
+  return window.location.origin;
 }
 
 export default function AdminApp() {

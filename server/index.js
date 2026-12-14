@@ -374,6 +374,9 @@ app.patch('/api/settings', requireAdmin, (req, res) => {
 // Serve Frontend in Production
 if (fs.existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR));
+  app.get(['/admin', '/admin/*'], (_req, res) => {
+    res.sendFile(path.join(DIST_DIR, 'admin.html'));
+  });
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
     res.sendFile(path.join(DIST_DIR, 'index.html'));
