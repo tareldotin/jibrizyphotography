@@ -89,7 +89,7 @@ function publishToLiveGit() {
   lastPublishStatus = { state: 'syncing', message: 'Publishing to GitHub / Vercel...', at: new Date().toISOString() };
 
   return new Promise((resolve) => {
-    const cmd = 'git add public/data/db.json public/uploads && (git diff --cached --quiet || (git commit -m "Publish photography updates" && git push origin main))';
+    const cmd = 'git add public/data/db.json public/uploads public/og-banner.jpg && (git diff --cached --quiet || (git commit -m "Publish photography updates" && git push origin main))';
     exec(cmd, { cwd: ROOT_DIR }, (err, _stdout, stderr) => {
       publishInFlight = false;
       if (err) {
@@ -390,6 +390,15 @@ app.post('/api/banner', requireAdmin, upload.single('bannerImage'), async (req, 
         safeUnlink(path.join(UPLOADS_DIR, db.banner.imageUrl.replace('/uploads/', '')));
       }
       db.banner.imageUrl = processed.imageUrl;
+
+      // Also update social/WhatsApp share preview banner (1200x630 JPEG)
+      const masterPath = path.join(UPLOADS_DIR, `${id}.webp`);
+      const ogPath = path.join(ROOT_DIR, 'public', 'og-banner.jpg');
+      await sharp(masterPath)
+        .rotate()
+        .resize(1200, 630, { fit: 'cover' })
+        .jpeg({ quality: 88, mozjpeg: true })
+        .toFile(ogPath);
     }
 
     if (title !== undefined) db.banner.title = title;

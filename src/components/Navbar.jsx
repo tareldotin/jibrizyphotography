@@ -45,8 +45,10 @@ export default function Navbar({ siteName, activeSection, onSelectSection }) {
         >
           {/* Brand */}
           <a href="#top" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 rounded-full bg-slate-950/8 border border-slate-900/12 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Camera className="w-4 h-4 text-slate-950" />
+            <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
+              <span className="font-display font-black italic text-sm tracking-tighter text-white leading-none">
+                JP
+              </span>
             </div>
             <div className="leading-tight">
               <span className="font-display font-semibold text-sm sm:text-base tracking-tight text-slate-950 block">

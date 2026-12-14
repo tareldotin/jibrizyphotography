@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="30" fill="#000000" />
+  <text
+    x="50%"
+    y="54%"
+    dominant-baseline="middle"
+    text-anchor="middle"
+    fill="#ffffff"
+    font-family="Outfit, Inter, Arial, sans-serif"
+    font-size="62"
+    font-weight="900"
+    font-style="italic"
+    letter-spacing="-3"
+  >
+    JP
+  </text>
+</svg>

@@ -80,8 +80,10 @@ export default function LoadingScreen({ siteName, tagline, onComplete }) {
                 transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
                 className="absolute inset-2 rounded-full border border-slate-900/15"
               />
-              <div className="ios-glass w-20 h-20 rounded-full flex items-center justify-center shadow-xl">
-                <Camera className="w-8 h-8 text-slate-950" />
+              <div className="w-20 h-20 rounded-2xl bg-black flex items-center justify-center shadow-2xl">
+                <span className="font-display font-black italic text-3xl tracking-tighter text-white leading-none">
+                  JP
+                </span>
               </div>
             </div>
 

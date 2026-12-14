@@ -11,8 +11,10 @@ export default function ContactFooter({ settings }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-9 h-9 rounded-full bg-slate-900/8 border border-slate-900/12 flex items-center justify-center">
-                <Camera className="w-4 h-4 text-slate-950" />
+              <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center shadow-sm">
+                <span className="font-display font-black italic text-sm tracking-tighter text-white leading-none">
+                  JP
+                </span>
               </div>
               <span className="font-display font-bold text-lg text-slate-950">
                 {settings?.siteName || 'Jibrizy Photography'}
