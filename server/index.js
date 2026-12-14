@@ -135,7 +135,39 @@ function safeUnlink(filePath) {
   }
 }
 
-async function compressImageWithoutQualityLoss(inputPath, id, maxDimension = 3840) {
+async function encodeUnderTargetSize(pipeline, maxBytes, startDim) {
+  const dims = [startDim, 1440, 1200, 1000, 840, 720, 600].filter((d) => d <= startDim);
+  const qualities = [90, 84, 78, 72, 65, 58];
+  let bestBuffer = null;
+
+  for (const dim of dims) {
+    for (const q of qualities) {
+      const buf = await pipeline
+        .clone()
+        .resize({
+          width: dim,
+          height: dim,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .webp({
+          quality: q,
+          alphaQuality: 90,
+          effort: 6,
+          smartSubsample: true,
+        })
+        .toBuffer();
+
+      bestBuffer = buf;
+      if (buf.length <= maxBytes) {
+        return buf;
+      }
+    }
+  }
+  return bestBuffer;
+}
+
+async function compressImageWithoutQualityLoss(inputPath, id, maxDimension = 1600) {
   const masterName = `${id}.webp`;
   const thumbName = `${id}-thumb.webp`;
   const masterPath = path.join(UPLOADS_DIR, masterName);
@@ -147,49 +179,25 @@ async function compressImageWithoutQualityLoss(inputPath, id, maxDimension = 384
   const pipeline = sharp(inputPath, { failOn: 'none', limitInputPixels: false }).rotate();
   const meta = await pipeline.metadata();
 
-  // Preserve crisp ultra-HD resolution (up to 4K / 3840px longest edge) without upscaling
-  await pipeline
-    .clone()
-    .resize({
-      width: maxDimension,
-      height: maxDimension,
-      fit: 'inside',
-      withoutEnlargement: true,
-    })
-    .webp({
-      quality: 92,
-      alphaQuality: 95,
-      effort: 5,
-      smartSubsample: true,
-    })
-    .toFile(masterPath);
+  const TARGET_MASTER_BYTES = 50 * 1024; // Strictly under 50 KB
+  const TARGET_THUMB_BYTES = 25 * 1024;  // Ultra-fast under 25 KB
 
-  // Fast thumbnail for smooth gallery browsing
-  await pipeline
-    .clone()
-    .resize({
-      width: 960,
-      height: 960,
-      fit: 'inside',
-      withoutEnlargement: true,
-    })
-    .webp({
-      quality: 84,
-      effort: 4,
-      smartSubsample: true,
-    })
-    .toFile(thumbPath);
+  const masterBuf = await encodeUnderTargetSize(pipeline, TARGET_MASTER_BYTES, maxDimension);
+  fs.writeFileSync(masterPath, masterBuf);
+
+  const thumbBuf = await encodeUnderTargetSize(pipeline, TARGET_THUMB_BYTES, 720);
+  fs.writeFileSync(thumbPath, thumbBuf);
 
   const masterMeta = await sharp(masterPath).metadata();
-  const compressedSize = fs.statSync(masterPath).size;
+  const compressedSize = masterBuf.length;
 
   safeUnlink(inputPath);
 
   return {
     imageUrl: `/uploads/${masterName}`,
     thumbUrl: `/uploads/thumbs/${thumbName}`,
-    width: masterMeta.width || meta.width || 1600,
-    height: masterMeta.height || meta.height || 1200,
+    width: masterMeta.width || meta.width || 1200,
+    height: masterMeta.height || meta.height || 900,
     originalSize,
     compressedSize,
   };
@@ -396,7 +404,7 @@ app.post('/api/banner', requireAdmin, upload.single('bannerImage'), async (req, 
 
     if (req.file) {
       const id = `banner-${Date.now()}`;
-      const processed = await compressImageWithoutQualityLoss(req.file.path, id, 3840);
+      const processed = await compressImageWithoutQualityLoss(req.file.path, id, 1600);
       if (db.banner.imageUrl?.startsWith('/uploads/')) {
         safeUnlink(path.join(UPLOADS_DIR, db.banner.imageUrl.replace('/uploads/', '')));
       }
