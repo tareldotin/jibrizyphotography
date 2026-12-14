@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Flame, Sparkles, Layers, Image as ImageIcon } from 'lucide-react';
 import LoadingScreen from './components/LoadingScreen';
 import Navbar from './components/Navbar';
 import HeroBanner from './components/HeroBanner';
@@ -34,6 +35,7 @@ export default function App() {
     photos: [],
   });
 
+  const [activeSection, setActiveSection] = useState('trending');
   const [activeCollection, setActiveCollection] = useState('all');
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [toast, setToast] = useState(null);
@@ -76,6 +78,10 @@ export default function App() {
         const found = json.photos?.find((p) => p.id === sharedId);
         if (found) setSelectedPhoto(found);
       }
+      const hash = window.location.hash.replace('#', '');
+      if (['trending', 'new-arrivals', 'collections', 'gallery'].includes(hash)) {
+        setActiveSection(hash);
+      }
     });
   }, [fetchGallery]);
 
@@ -97,7 +103,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen relative text-white selection:bg-sky-400/30">
+    <div className="min-h-screen relative text-slate-950 selection:bg-sky-500/20">
       <div className="ambient-mesh" />
 
       {!loadingDone && (
@@ -108,47 +114,108 @@ export default function App() {
         />
       )}
 
-      <Navbar siteName={data.settings?.siteName} />
+      <Navbar
+        siteName={data.settings?.siteName}
+        activeSection={activeSection}
+        onSelectSection={setActiveSection}
+      />
 
       <main>
         <HeroBanner
           banner={data.banner}
+          photos={data.photos}
           stats={{
             totalPhotos: data.photos.length,
             totalCollections: data.collections.length,
           }}
+          onExplore={() => {
+            setActiveSection('gallery');
+            document.getElementById('showcase')?.scrollIntoView({ behavior: 'smooth' });
+          }}
         />
 
-        <TrendingSection
-          photos={data.photos}
-          collectionsMap={collectionsMap}
-          onSelectPhoto={setSelectedPhoto}
-          onNotify={notify}
-        />
+        {/* Separate In-Page Section Switcher */}
+        <section id="showcase" className="pt-10 sm:pt-14 px-4 sm:px-6 max-w-7xl mx-auto">
+          <div className="ios-glass rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-2xl mx-auto">
+            {[
+              { id: 'trending', label: 'Trending', icon: Flame },
+              { id: 'new-arrivals', label: 'New Arrivals', icon: Sparkles },
+              { id: 'collections', label: 'Collections', icon: Layers },
+              { id: 'gallery', label: 'Gallery', icon: ImageIcon },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeSection === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveSection(tab.id)}
+                  className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-slate-950 text-white shadow-lg'
+                      : 'text-slate-800 hover:text-slate-950 hover:bg-slate-900/8'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-        <NewArrivalsSection
-          photos={data.photos}
-          collectionsMap={collectionsMap}
-          onSelectPhoto={setSelectedPhoto}
-          onNotify={notify}
-        />
+        {/* Active Section View (One at a time, same page) */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeSection}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {activeSection === 'trending' && (
+              <TrendingSection
+                photos={data.photos}
+                collectionsMap={collectionsMap}
+                onSelectPhoto={setSelectedPhoto}
+                onNotify={notify}
+              />
+            )}
 
-        <CollectionsSection
-          collections={data.collections}
-          photos={data.photos}
-          activeCollection={activeCollection}
-          onSelectCollection={setActiveCollection}
-        />
+            {activeSection === 'new-arrivals' && (
+              <NewArrivalsSection
+                photos={data.photos}
+                collectionsMap={collectionsMap}
+                onSelectPhoto={setSelectedPhoto}
+                onNotify={notify}
+              />
+            )}
 
-        <GallerySection
-          photos={data.photos}
-          collections={data.collections}
-          collectionsMap={collectionsMap}
-          activeCollection={activeCollection}
-          onSelectCollection={setActiveCollection}
-          onSelectPhoto={setSelectedPhoto}
-          onNotify={notify}
-        />
+            {activeSection === 'collections' && (
+              <CollectionsSection
+                collections={data.collections}
+                photos={data.photos}
+                activeCollection={activeCollection}
+                onSelectCollection={(colId) => {
+                  setActiveCollection(colId);
+                  setActiveSection('gallery');
+                }}
+              />
+            )}
+
+            {activeSection === 'gallery' && (
+              <GallerySection
+                photos={data.photos}
+                collections={data.collections}
+                collectionsMap={collectionsMap}
+                activeCollection={activeCollection}
+                onSelectCollection={setActiveCollection}
+                onSelectPhoto={setSelectedPhoto}
+                onNotify={notify}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
 
         <EnquirySection whatsappNumber={data.settings?.whatsapp} />
       </main>
@@ -176,7 +243,7 @@ export default function App() {
             initial={{ opacity: 0, y: 20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.94 }}
-            className="fixed bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2 z-[110] ios-glass-strong px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white shadow-2xl whitespace-nowrap"
+            className="fixed bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2 z-[110] ios-glass-strong px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-slate-950 shadow-2xl whitespace-nowrap"
           >
             {toast}
           </motion.div>

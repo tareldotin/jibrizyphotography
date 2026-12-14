@@ -2,16 +2,19 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, Menu, X, Sparkles } from 'lucide-react';
 
-const NAV_ITEMS = [
-  { label: 'Trending', href: '#trending' },
-  { label: 'New Arrivals', href: '#new-arrivals' },
-  { label: 'Collections', href: '#collections' },
-  { label: 'Gallery', href: '#gallery' },
+const SECTION_TABS = [
+  { id: 'trending', label: 'Trending' },
+  { id: 'new-arrivals', label: 'New Arrivals' },
+  { id: 'collections', label: 'Collections' },
+  { id: 'gallery', label: 'Gallery' },
+];
+
+const ANCHOR_LINKS = [
   { label: 'Enquiry', href: '#enquiry' },
   { label: 'Contact', href: '#contact' },
 ];
 
-export default function Navbar({ siteName }) {
+export default function Navbar({ siteName, activeSection, onSelectSection }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -20,6 +23,12 @@ export default function Navbar({ siteName }) {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const handleSectionClick = (sectionId) => {
+    onSelectSection?.(sectionId);
+    setMobileOpen(false);
+    document.getElementById('showcase')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <>
@@ -31,19 +40,19 @@ export default function Navbar({ siteName }) {
       >
         <div
           className={`mx-auto max-w-6xl pointer-events-auto rounded-full transition-all duration-500 ${
-            scrolled ? 'ios-glass-strong shadow-2xl' : 'ios-glass'
+            scrolled ? 'ios-glass-strong shadow-xl' : 'ios-glass'
           } px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3`}
         >
           {/* Brand */}
           <a href="#top" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400/30 to-violet-500/30 border border-white/20 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Camera className="w-4 h-4 text-sky-300" />
+            <div className="w-9 h-9 rounded-full bg-slate-950/8 border border-slate-900/12 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Camera className="w-4 h-4 text-slate-950" />
             </div>
             <div className="leading-tight">
-              <span className="font-display font-semibold text-sm sm:text-base tracking-tight text-white block">
+              <span className="font-display font-semibold text-sm sm:text-base tracking-tight text-slate-950 block">
                 {siteName || 'Jibrizy Photography'}
               </span>
-              <span className="text-[10px] text-sky-300/80 font-medium hidden sm:block">
+              <span className="text-[10px] text-slate-600 font-medium hidden sm:block">
                 Samsung S25 Ultra
               </span>
             </div>
@@ -51,11 +60,28 @@ export default function Navbar({ siteName }) {
 
           {/* Desktop Links */}
           <nav className="hidden lg:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => (
+            {SECTION_TABS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSectionClick(item.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-slate-950 text-white font-semibold shadow-sm'
+                      : 'text-slate-800 hover:text-slate-950 hover:bg-slate-900/8'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+            {ANCHOR_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium text-white/75 hover:text-white hover:bg-white/10 transition-all"
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-800 hover:text-slate-950 hover:bg-slate-900/8 transition-all"
               >
                 {item.label}
               </a>
@@ -66,16 +92,16 @@ export default function Navbar({ siteName }) {
           <div className="flex items-center gap-2">
             <a
               href="#enquiry"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-950 hover:bg-sky-100 transition-all shadow-md"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-950 text-white hover:bg-slate-800 transition-all shadow-md"
             >
-              <Sparkles className="w-3.5 h-3.5 text-sky-600" />
+              <Sparkles className="w-3.5 h-3.5 text-sky-300" />
               Book Shoot
             </a>
 
             <button
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle Menu"
-              className="lg:hidden w-9 h-9 rounded-full ios-glass-pill flex items-center justify-center text-white cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-full ios-glass-pill flex items-center justify-center text-slate-950 cursor-pointer"
             >
               {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -94,12 +120,26 @@ export default function Navbar({ siteName }) {
             className="fixed top-20 left-3 right-3 z-40 lg:hidden ios-glass-strong rounded-3xl p-4 shadow-2xl"
           >
             <div className="grid grid-cols-2 gap-2">
-              {NAV_ITEMS.map((item) => (
+              {SECTION_TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSectionClick(item.id)}
+                  className={`px-4 py-3 rounded-2xl border text-sm font-medium text-center transition-all cursor-pointer ${
+                    activeSection === item.id
+                      ? 'bg-slate-950 text-white border-slate-950 font-semibold'
+                      : 'bg-white/60 hover:bg-white/85 border-slate-900/10 text-slate-900'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+              {ANCHOR_LINKS.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 text-sm font-medium text-white/90 text-center transition-all"
+                  className="px-4 py-3 rounded-2xl bg-white/60 hover:bg-white/85 border border-slate-900/10 text-sm font-medium text-slate-900 text-center transition-all"
                 >
                   {item.label}
                 </a>
@@ -108,9 +148,9 @@ export default function Navbar({ siteName }) {
             <a
               href="#enquiry"
               onClick={() => setMobileOpen(false)}
-              className="mt-3 w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-white text-slate-950 font-semibold text-sm"
+              className="mt-3 w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-slate-950 text-white font-semibold text-sm"
             >
-              <Sparkles className="w-4 h-4 text-sky-600" />
+              <Sparkles className="w-4 h-4 text-sky-300" />
               Enquire for Photoshoot
             </a>
           </motion.div>

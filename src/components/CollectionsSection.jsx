@@ -8,7 +8,7 @@ export default function CollectionsSection({
   onSelectCollection,
 }) {
   return (
-    <section id="collections" className="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto">
+    <section id="collections" className="py-10 sm:py-14 px-4 sm:px-6 max-w-7xl mx-auto">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -16,14 +16,14 @@ export default function CollectionsSection({
         transition={{ duration: 0.6 }}
         className="mb-8 sm:mb-10"
       >
-        <div className="inline-flex items-center gap-2 ios-glass-pill px-3.5 py-1 rounded-full text-xs font-medium text-violet-200 mb-3">
-          <Layers className="w-3.5 h-3.5 text-violet-400" />
+        <div className="inline-flex items-center gap-2 ios-glass-pill px-3.5 py-1 rounded-full text-xs font-medium text-violet-700 mb-3">
+          <Layers className="w-3.5 h-3.5 text-violet-600" />
           <span>Collections Method</span>
         </div>
-        <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+        <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
           Explore by Collection
         </h2>
-        <p className="mt-2 text-sm text-white/60 max-w-xl">
+        <p className="mt-2 text-sm text-slate-600 max-w-xl">
           Tap any collection to filter the full gallery model below.
         </p>
       </motion.div>
@@ -44,7 +44,6 @@ export default function CollectionsSection({
               transition={{ duration: 0.45, delay: idx * 0.05 }}
               onClick={() => {
                 onSelectCollection(col.id);
-                document.getElementById('gallery')?.scrollIntoView({ behavior: 'smooth' });
               }}
               className={`group relative text-left rounded-[28px] overflow-hidden p-5 sm:p-6 transition-all cursor-pointer ${
                 isSelected
@@ -54,30 +53,30 @@ export default function CollectionsSection({
             >
               {/* Subtle cover background */}
               {cover && (
-                <div className="absolute inset-0 z-0 opacity-25 group-hover:opacity-40 transition-opacity duration-500">
+                <div className="absolute inset-0 z-0 opacity-20 group-hover:opacity-35 transition-opacity duration-500">
                   <img
                     src={cover}
                     alt={col.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#05070c] via-[#05070c]/80 to-[#05070c]/50" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/80 to-white/55" />
                 </div>
               )}
 
               <div className="relative z-10 flex items-start justify-between gap-4">
                 <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-sky-200 mb-3">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-900/8 text-slate-800 mb-3">
                     {colPhotos.length} {colPhotos.length === 1 ? 'Photo' : 'Photos'}
                   </span>
-                  <h3 className="font-display text-xl font-bold text-white">{col.name}</h3>
+                  <h3 className="font-display text-xl font-bold text-slate-950">{col.name}</h3>
                   {col.description && (
-                    <p className="mt-1 text-xs sm:text-sm text-white/65 line-clamp-2">
+                    <p className="mt-1 text-xs sm:text-sm text-slate-600 line-clamp-2">
                       {col.description}
                     </p>
                   )}
                 </div>
 
-                <div className="w-10 h-10 rounded-full ios-glass-pill flex items-center justify-center shrink-0 group-hover:bg-white group-hover:text-slate-950 transition-all">
+                <div className="w-10 h-10 rounded-full ios-glass-pill text-slate-950 flex items-center justify-center shrink-0 group-hover:bg-slate-950 group-hover:text-white transition-all">
                   <ArrowUpRight className="w-4 h-4" />
                 </div>
               </div>

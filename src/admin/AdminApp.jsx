@@ -456,7 +456,7 @@ export default function AdminApp() {
   };
 
   return (
-    <div className="min-h-screen relative text-white pb-16">
+    <div className="min-h-screen relative text-slate-950 pb-16">
       <div className="ambient-mesh" />
 
       <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-5 sm:pt-8 space-y-5">
@@ -465,13 +465,13 @@ export default function AdminApp() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-sky-500/20 border border-sky-400/35 flex items-center justify-center shrink-0">
-                <Lock className="w-4 h-4 text-sky-300" />
+                <Lock className="w-4 h-4 text-sky-700" />
               </div>
               <div>
                 <h1 className="font-display font-bold text-lg sm:text-xl">
                   Jibrizy Standalone Admin Studio
                 </h1>
-                <p className="text-xs text-white/55">
+                <p className="text-xs text-slate-600">
                   Separate Local Control Panel • Connects & Publishes Directly to Your Website
                 </p>
               </div>
@@ -482,7 +482,7 @@ export default function AdminApp() {
                 <button
                   onClick={handleSyncLive}
                   disabled={syncingLive}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-xs font-semibold text-emerald-200 hover:bg-emerald-400/30 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-xs font-semibold text-emerald-800 hover:bg-emerald-400/30 transition-all cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${syncingLive ? 'animate-spin' : ''}`} />
                   {syncingLive ? 'Syncing Live...' : 'Sync Live to Vercel'}
@@ -492,7 +492,7 @@ export default function AdminApp() {
                 href={apiBase}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ios-glass-pill text-xs font-medium text-sky-200 hover:bg-white/15"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ios-glass-pill text-xs font-medium text-sky-800 hover:bg-white/15"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 Open Website
@@ -500,7 +500,7 @@ export default function AdminApp() {
               {token && (
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ios-glass-pill text-xs text-white/80 hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ios-glass-pill text-xs text-slate-800 hover:text-white cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Lock
@@ -512,33 +512,33 @@ export default function AdminApp() {
           {/* Website Connection Bar */}
           <form
             onSubmit={handleConnectUrl}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-3 border-t border-white/10"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-3 border-t border-slate-900/10"
           >
-            <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 border border-white/10 text-xs shrink-0">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/55 border border-slate-900/10 text-xs shrink-0">
               <span
                 className={`w-2 h-2 rounded-full ${
                   connected ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'
                 }`}
               />
-              <span className={connected ? 'text-emerald-300 font-medium' : 'text-rose-300 font-medium'}>
+              <span className={connected ? 'text-emerald-700 font-medium' : 'text-rose-300 font-medium'}>
                 {connecting ? 'Connecting...' : connected ? 'Connected to Website' : 'Disconnected'}
               </span>
             </div>
 
             <div className="relative flex-1">
-              <Link2 className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Link2 className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="http://localhost:3000 or https://your-website.com"
-                className="w-full pl-10 pr-4 py-2 rounded-full bg-white/6 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+                className="w-full pl-10 pr-4 py-2 rounded-full bg-white/65 border border-slate-900/15 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-400/50"
               />
             </div>
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-white text-slate-950 font-semibold text-xs hover:bg-sky-100 transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-slate-950 text-white font-semibold text-xs hover:bg-sky-100 transition-all cursor-pointer shrink-0"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Connect
@@ -551,7 +551,7 @@ export default function AdminApp() {
           {!token ? (
             <div className="p-8 sm:p-14 flex flex-col items-center justify-center text-center">
               <div className="w-16 h-16 rounded-full ios-glass flex items-center justify-center mb-5">
-                <Lock className="w-7 h-7 text-sky-300" />
+                <Lock className="w-7 h-7 text-sky-700" />
               </div>
               <h2 className="font-display text-2xl font-bold">Admin Studio Login</h2>
               <form onSubmit={handleLogin} className="mt-6 w-full max-w-xs space-y-3">
@@ -562,7 +562,7 @@ export default function AdminApp() {
                   onChange={(e) => setLoginEmail(e.target.value)}
                   placeholder="Admin Email"
                   autoFocus
-                  className="w-full px-4 py-3 rounded-2xl bg-white/8 border border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+                  className="w-full px-4 py-3 rounded-2xl bg-white/70 border border-slate-900/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
                 />
                 <input
                   type="password"
@@ -570,12 +570,12 @@ export default function AdminApp() {
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full px-4 py-3 rounded-2xl bg-white/8 border border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+                  className="w-full px-4 py-3 rounded-2xl bg-white/70 border border-slate-900/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
                 />
                 {authError && <p className="text-xs text-rose-400">{authError}</p>}
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-full bg-white text-slate-950 font-semibold text-sm hover:bg-sky-100 transition-all cursor-pointer"
+                  className="w-full py-3 rounded-full bg-slate-950 text-white font-semibold text-sm hover:bg-sky-100 transition-all cursor-pointer"
                 >
                   Sign In
                 </button>
@@ -584,7 +584,7 @@ export default function AdminApp() {
           ) : (
             <>
               {/* Tabs */}
-              <div className="px-4 sm:px-7 py-3.5 border-b border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <div className="px-4 sm:px-7 py-3.5 border-b border-slate-900/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
                 {[
                   { id: 'upload', label: 'Upload Photos', icon: Upload },
                   { id: 'manage', label: `Gallery (${data.photos.length})`, icon: ImageIcon },
@@ -598,8 +598,8 @@ export default function AdminApp() {
                       onClick={() => setTab(t.id)}
                       className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${
                         tab === t.id
-                          ? 'bg-white text-slate-950 shadow-md'
-                          : 'ios-glass-pill text-white/75 hover:text-white'
+                          ? 'bg-slate-950 text-white shadow-md'
+                          : 'ios-glass-pill text-slate-700 hover:text-white'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -633,16 +633,16 @@ export default function AdminApp() {
                         onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))}
                       />
                       <div className="w-14 h-14 mx-auto rounded-full ios-glass flex items-center justify-center mb-3">
-                        <Upload className="w-6 h-6 text-sky-300" />
+                        <Upload className="w-6 h-6 text-sky-700" />
                       </div>
                       <h3 className="font-display font-semibold text-lg">
                         Tap or Drop Unlimited Photos Here
                       </h3>
-                      <p className="text-xs sm:text-sm text-white/60 mt-1">
+                      <p className="text-xs sm:text-sm text-slate-600 mt-1">
                         Any size supported. Auto-compressed to ultra-crisp 4K WebP without losing visual quality and published straight to your connected website.
                       </p>
                       {selectedFiles.length > 0 && (
-                        <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-400/20 border border-sky-400/40 text-xs font-semibold text-sky-200">
+                        <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-400/20 border border-sky-400/40 text-xs font-semibold text-sky-800">
                           {selectedFiles.length} file(s) ready (
                           {formatBytes(selectedFiles.reduce((a, b) => a + b.size, 0))})
                         </div>
@@ -651,13 +651,13 @@ export default function AdminApp() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs text-white/65 mb-1.5">Collection</label>
+                        <label className="block text-xs text-slate-700 mb-1.5">Collection</label>
                         <select
                           value={uploadMeta.collectionId}
                           onChange={(e) =>
                             setUploadMeta({ ...uploadMeta, collectionId: e.target.value })
                           }
-                          className="w-full px-4 py-2.5 rounded-2xl bg-[#101522] border border-white/15 text-sm text-white"
+                          className="w-full px-4 py-2.5 rounded-2xl bg-white/80 border border-slate-900/15 text-sm text-white"
                         >
                           {data.collections.map((c) => (
                             <option key={c.id} value={c.id}>
@@ -668,19 +668,19 @@ export default function AdminApp() {
                       </div>
 
                       <div>
-                        <label className="block text-xs text-white/65 mb-1.5">Device / Camera</label>
+                        <label className="block text-xs text-slate-700 mb-1.5">Device / Camera</label>
                         <input
                           type="text"
                           value={uploadMeta.device}
                           onChange={(e) =>
                             setUploadMeta({ ...uploadMeta, device: e.target.value })
                           }
-                          className="w-full px-4 py-2.5 rounded-2xl bg-white/6 border border-white/15 text-sm text-white"
+                          className="w-full px-4 py-2.5 rounded-2xl bg-white/65 border border-slate-900/15 text-sm text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs text-white/65 mb-1.5">
+                        <label className="block text-xs text-slate-700 mb-1.5">
                           Caption (Optional)
                         </label>
                         <input
@@ -690,7 +690,7 @@ export default function AdminApp() {
                             setUploadMeta({ ...uploadMeta, caption: e.target.value })
                           }
                           placeholder="Shot at golden hour..."
-                          className="w-full px-4 py-2.5 rounded-2xl bg-white/6 border border-white/15 text-sm text-white"
+                          className="w-full px-4 py-2.5 rounded-2xl bg-white/65 border border-slate-900/15 text-sm text-white"
                         />
                       </div>
                     </div>
@@ -710,8 +710,8 @@ export default function AdminApp() {
                             onClick={() => setUploadMeta({ ...uploadMeta, [f.key]: !active })}
                             className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
                               active
-                                ? 'bg-sky-400/25 border border-sky-400/50 text-sky-200'
-                                : 'ios-glass-pill text-white/65'
+                                ? 'bg-sky-400/25 border border-sky-400/50 text-sky-800'
+                                : 'ios-glass-pill text-slate-700'
                             }`}
                           >
                             <Icon className="w-3.5 h-3.5" />
@@ -729,7 +729,7 @@ export default function AdminApp() {
                             style={{ width: `${uploadProgress}%` }}
                           />
                         </div>
-                        <p className="text-xs text-sky-300">
+                        <p className="text-xs text-sky-700">
                           Uploading & auto-compressing without quality loss... {uploadProgress}%
                         </p>
                       </div>
@@ -739,14 +739,14 @@ export default function AdminApp() {
                       type="button"
                       disabled={!selectedFiles.length || uploading || !connected}
                       onClick={handleUpload}
-                      className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white text-slate-950 font-semibold text-sm disabled:opacity-40 hover:bg-sky-100 transition-all cursor-pointer"
+                      className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-slate-950 text-white font-semibold text-sm disabled:opacity-40 hover:bg-sky-100 transition-all cursor-pointer"
                     >
                       {uploading ? 'Publishing...' : 'Compress & Publish to Website'}
                     </button>
 
                     {lastResults.length > 0 && (
                       <div className="ios-glass-card rounded-2xl p-4 space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
                           <CheckCircle2 className="w-4 h-4" />
                           Auto-Compression Report (Quality Preserved)
                         </div>
@@ -758,12 +758,12 @@ export default function AdminApp() {
                           return (
                             <div
                               key={p.id}
-                              className="flex items-center justify-between text-xs text-white/75 border-t border-white/10 pt-2"
+                              className="flex items-center justify-between text-xs text-slate-700 border-t border-slate-900/10 pt-2"
                             >
                               <span className="truncate max-w-[45%]">{p.title}</span>
                               <span>
                                 {formatBytes(p.originalSize)} →{' '}
-                                <strong className="text-emerald-300">
+                                <strong className="text-emerald-700">
                                   {formatBytes(p.compressedSize)}
                                 </strong>{' '}
                                 ({saved}% smaller)
@@ -802,7 +802,7 @@ export default function AdminApp() {
                           <select
                             value={photo.collectionId}
                             onChange={(e) => changeCollection(photo, e.target.value)}
-                            className="w-full px-3 py-1.5 rounded-xl bg-[#101522] border border-white/15 text-xs text-white"
+                            className="w-full px-3 py-1.5 rounded-xl bg-white/80 border border-slate-900/15 text-xs text-white"
                           >
                             {data.collections.map((c) => (
                               <option key={c.id} value={c.id}>
@@ -816,7 +816,7 @@ export default function AdminApp() {
                               className={`px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer ${
                                 photo.trending
                                   ? 'bg-amber-400/25 text-amber-200 border border-amber-400/40'
-                                  : 'bg-white/6 text-white/55'
+                                  : 'bg-white/65 text-slate-600'
                               }`}
                             >
                               Trending
@@ -826,7 +826,7 @@ export default function AdminApp() {
                               className={`px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer ${
                                 photo.featured
                                   ? 'bg-violet-400/25 text-violet-200 border border-violet-400/40'
-                                  : 'bg-white/6 text-white/55'
+                                  : 'bg-white/65 text-slate-600'
                               }`}
                             >
                               Featured
@@ -835,8 +835,8 @@ export default function AdminApp() {
                               onClick={() => toggleFlag(photo, 'newArrival')}
                               className={`px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer ${
                                 photo.newArrival
-                                  ? 'bg-sky-400/25 text-sky-200 border border-sky-400/40'
-                                  : 'bg-white/6 text-white/55'
+                                  ? 'bg-sky-400/25 text-sky-800 border border-sky-400/40'
+                                  : 'bg-white/65 text-slate-600'
                               }`}
                             >
                               New
@@ -852,64 +852,64 @@ export default function AdminApp() {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <form onSubmit={saveBanner} className="ios-glass-card rounded-3xl p-5 space-y-4">
                       <h3 className="font-display font-bold text-lg flex items-center gap-2">
-                        <Sliders className="w-4 h-4 text-sky-300" />
+                        <Sliders className="w-4 h-4 text-sky-700" />
                         Hero Banner Manager
                       </h3>
                       <div>
-                        <label className="block text-xs text-white/65 mb-1.5">
+                        <label className="block text-xs text-slate-700 mb-1.5">
                           Upload New Banner Image (Any Size)
                         </label>
                         <input
                           type="file"
                           accept="image/*"
                           onChange={(e) => setBannerFile(e.target.files?.[0] || null)}
-                          className="w-full text-xs text-white/75 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-white file:text-slate-950 file:font-semibold cursor-pointer"
+                          className="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-white file:text-slate-950 file:font-semibold cursor-pointer"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-white/65 mb-1">Banner Title</label>
+                        <label className="block text-xs text-slate-700 mb-1">Banner Title</label>
                         <input
                           type="text"
                           value={bannerForm.title}
                           onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/15 text-sm"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-white/65 mb-1">Tagline / Subtitle</label>
+                        <label className="block text-xs text-slate-700 mb-1">Tagline / Subtitle</label>
                         <input
                           type="text"
                           value={bannerForm.subtitle}
                           onChange={(e) =>
                             setBannerForm({ ...bannerForm, subtitle: e.target.value })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/15 text-sm"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-white/65 mb-1">Top Pill Badge</label>
+                        <label className="block text-xs text-slate-700 mb-1">Top Pill Badge</label>
                         <input
                           type="text"
                           value={bannerForm.badge}
                           onChange={(e) => setBannerForm({ ...bannerForm, badge: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/15 text-sm"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-white/65 mb-1">Description</label>
+                        <label className="block text-xs text-slate-700 mb-1">Description</label>
                         <textarea
                           rows={2}
                           value={bannerForm.description}
                           onChange={(e) =>
                             setBannerForm({ ...bannerForm, description: e.target.value })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/15 text-sm resize-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/65 border border-slate-900/15 text-sm resize-none"
                         />
                       </div>
                       <button
                         type="submit"
                         disabled={savingBanner}
-                        className="px-6 py-2.5 rounded-full bg-white text-slate-950 font-semibold text-xs hover:bg-sky-100 cursor-pointer"
+                        className="px-6 py-2.5 rounded-full bg-slate-950 text-white font-semibold text-xs hover:bg-sky-100 cursor-pointer"
                       >
                         {savingBanner ? 'Updating...' : 'Save Banner'}
                       </button>
@@ -917,7 +917,7 @@ export default function AdminApp() {
 
                     <div className="ios-glass-card rounded-3xl p-5 space-y-4">
                       <h3 className="font-display font-bold text-lg flex items-center gap-2">
-                        <Layers className="w-4 h-4 text-violet-300" />
+                        <Layers className="w-4 h-4 text-violet-700" />
                         Collections Manager
                       </h3>
 
@@ -927,7 +927,7 @@ export default function AdminApp() {
                           value={newColName}
                           onChange={(e) => setNewColName(e.target.value)}
                           placeholder="New Collection Name (e.g. Wedding)"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/15 text-sm"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                         />
                         <div className="flex gap-2">
                           <input
@@ -935,11 +935,11 @@ export default function AdminApp() {
                             value={newColDesc}
                             onChange={(e) => setNewColDesc(e.target.value)}
                             placeholder="Short description..."
-                            className="flex-1 px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/15 text-sm"
+                            className="flex-1 px-3.5 py-2.5 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                           />
                           <button
                             type="submit"
-                            className="px-4 py-2.5 rounded-xl bg-white text-slate-950 font-semibold text-xs inline-flex items-center gap-1 cursor-pointer"
+                            className="px-4 py-2.5 rounded-xl bg-slate-950 text-white font-semibold text-xs inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Plus className="w-4 h-4" />
                             Add
@@ -951,11 +951,11 @@ export default function AdminApp() {
                         {data.collections.map((c) => (
                           <div
                             key={c.id}
-                            className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10"
+                            className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/55 border border-slate-900/10"
                           >
                             <div className="min-w-0">
                               <div className="text-sm font-medium truncate">{c.name}</div>
-                              <div className="text-[11px] text-white/50 truncate">
+                              <div className="text-[11px] text-slate-500 truncate">
                                 {c.description}
                               </div>
                             </div>
@@ -976,10 +976,10 @@ export default function AdminApp() {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div className="ios-glass-card rounded-3xl p-5 space-y-4">
                       <h3 className="font-display font-bold text-lg flex items-center gap-2">
-                        <Wifi className="w-4 h-4 text-emerald-300" />
+                        <Wifi className="w-4 h-4 text-emerald-700" />
                         Multi-Device Local Admin Access
                       </h3>
-                      <p className="text-xs text-white/65 leading-relaxed">
+                      <p className="text-xs text-slate-700 leading-relaxed">
                         Open this standalone Admin Studio on your <strong>Samsung S25 Ultra</strong>, tablet, or any device on Wi-Fi using port <strong>4000</strong>, and it will connect to your website automatically:
                       </p>
                       <div className="space-y-2">
@@ -989,9 +989,9 @@ export default function AdminApp() {
                             return (
                               <div
                                 key={adminUrl}
-                                className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/15 text-xs"
+                                className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/65 border border-slate-900/15 text-xs"
                               >
-                                <span className="text-sky-300 font-mono truncate">{adminUrl}</span>
+                                <span className="text-sky-700 font-mono truncate">{adminUrl}</span>
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -1007,7 +1007,7 @@ export default function AdminApp() {
                             );
                           })
                         ) : (
-                          <div className="text-xs text-white/50">
+                          <div className="text-xs text-slate-500">
                             Admin running locally on port 4000
                           </div>
                         )}
@@ -1021,51 +1021,51 @@ export default function AdminApp() {
                       <h3 className="font-display font-bold text-lg">Site & Contact Settings</h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs text-white/65 mb-1">Website Name</label>
+                          <label className="block text-xs text-slate-700 mb-1">Website Name</label>
                           <input
                             type="text"
                             value={settingsForm.siteName}
                             onChange={(e) =>
                               setSettingsForm({ ...settingsForm, siteName: e.target.value })
                             }
-                            className="w-full px-3.5 py-2 rounded-xl bg-white/6 border border-white/15 text-sm"
+                            className="w-full px-3.5 py-2 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-white/65 mb-1">Tagline</label>
+                          <label className="block text-xs text-slate-700 mb-1">Tagline</label>
                           <input
                             type="text"
                             value={settingsForm.tagline}
                             onChange={(e) =>
                               setSettingsForm({ ...settingsForm, tagline: e.target.value })
                             }
-                            className="w-full px-3.5 py-2 rounded-xl bg-white/6 border border-white/15 text-sm"
+                            className="w-full px-3.5 py-2 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-white/65 mb-1">Email</label>
+                          <label className="block text-xs text-slate-700 mb-1">Email</label>
                           <input
                             type="email"
                             value={settingsForm.email}
                             onChange={(e) =>
                               setSettingsForm({ ...settingsForm, email: e.target.value })
                             }
-                            className="w-full px-3.5 py-2 rounded-xl bg-white/6 border border-white/15 text-sm"
+                            className="w-full px-3.5 py-2 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-white/65 mb-1">Phone</label>
+                          <label className="block text-xs text-slate-700 mb-1">Phone</label>
                           <input
                             type="text"
                             value={settingsForm.phone}
                             onChange={(e) =>
                               setSettingsForm({ ...settingsForm, phone: e.target.value })
                             }
-                            className="w-full px-3.5 py-2 rounded-xl bg-white/6 border border-white/15 text-sm"
+                            className="w-full px-3.5 py-2 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-white/65 mb-1">
+                          <label className="block text-xs text-slate-700 mb-1">
                             WhatsApp Number (digits)
                           </label>
                           <input
@@ -1074,11 +1074,11 @@ export default function AdminApp() {
                             onChange={(e) =>
                               setSettingsForm({ ...settingsForm, whatsapp: e.target.value })
                             }
-                            className="w-full px-3.5 py-2 rounded-xl bg-white/6 border border-white/15 text-sm"
+                            className="w-full px-3.5 py-2 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-white/65 mb-1">
+                          <label className="block text-xs text-slate-700 mb-1">
                             New Admin Password (Optional)
                           </label>
                           <input
@@ -1088,13 +1088,13 @@ export default function AdminApp() {
                               setSettingsForm({ ...settingsForm, adminPassword: e.target.value })
                             }
                             placeholder="Leave blank to keep"
-                            className="w-full px-3.5 py-2 rounded-xl bg-white/6 border border-white/15 text-sm"
+                            className="w-full px-3.5 py-2 rounded-xl bg-white/65 border border-slate-900/15 text-sm"
                           />
                         </div>
                       </div>
                       <button
                         type="submit"
-                        className="px-6 py-2.5 rounded-full bg-white text-slate-950 font-semibold text-xs hover:bg-sky-100 cursor-pointer"
+                        className="px-6 py-2.5 rounded-full bg-slate-950 text-white font-semibold text-xs hover:bg-sky-100 cursor-pointer"
                       >
                         Save Settings
                       </button>
