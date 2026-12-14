@@ -30,19 +30,9 @@
       "description": "Low-light clarity & neon reflections"
     },
     {
-      "id": "street",
-      "name": "Street & Urban",
-      "description": "Candid city rhythm & geometry"
-    },
-    {
       "id": "macro",
       "name": "Macro & Details",
       "description": "Microscopic textures & crisp depth"
-    },
-    {
-      "id": "architecture",
-      "name": "Architecture",
-      "description": "Minimal lines & dramatic shadows"
     }
   ],
   "photos": [
