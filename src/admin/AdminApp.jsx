@@ -252,14 +252,16 @@ export default function AdminApp() {
 
   const resolveWriteBase = async () => {
     if (!apiBase.includes('vercel.app')) return apiBase;
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 1500);
-      const res = await fetch('http://localhost:3000/api/gallery', { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (res.ok) return 'http://localhost:3000';
-    } catch {
-      // localhost not running
+    for (const candidate of ['http://localhost:3000', 'http://127.0.0.1:3000']) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const res = await fetch(`${candidate}/api/gallery`, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) return candidate;
+      } catch {
+        // try next
+      }
     }
     return null;
   };
@@ -500,7 +502,7 @@ export default function AdminApp() {
               {token && (
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ios-glass-pill text-xs text-slate-800 hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full ios-glass-pill text-xs text-white/80 hover:text-white cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Lock
