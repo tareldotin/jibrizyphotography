@@ -93,7 +93,7 @@ function publishToLiveGit() {
   lastPublishStatus = { state: 'syncing', message: 'Publishing to GitHub / Vercel...', at: new Date().toISOString() };
 
   return new Promise((resolve) => {
-    const cmd = 'git add public/data/db.json public/uploads public/og-banner.jpg && (git diff --cached --quiet || (git commit -m "Publish photography updates" && git push origin main))';
+    const cmd = 'git add -A public/data/db.json public/uploads public/og-banner.jpg && (git diff --cached --quiet || (git commit -m "Publish photography updates" && git push origin main))';
     exec(cmd, { cwd: ROOT_DIR }, (err, _stdout, stderr) => {
       publishInFlight = false;
       if (err) {
@@ -135,39 +135,7 @@ function safeUnlink(filePath) {
   }
 }
 
-async function encodeUnderTargetSize(pipeline, maxBytes, startDim) {
-  const dims = [startDim, 1440, 1200, 1000, 840, 720, 600].filter((d) => d <= startDim);
-  const qualities = [90, 84, 78, 72, 65, 58];
-  let bestBuffer = null;
-
-  for (const dim of dims) {
-    for (const q of qualities) {
-      const buf = await pipeline
-        .clone()
-        .resize({
-          width: dim,
-          height: dim,
-          fit: 'inside',
-          withoutEnlargement: true,
-        })
-        .webp({
-          quality: q,
-          alphaQuality: 90,
-          effort: 6,
-          smartSubsample: true,
-        })
-        .toBuffer();
-
-      bestBuffer = buf;
-      if (buf.length <= maxBytes) {
-        return buf;
-      }
-    }
-  }
-  return bestBuffer;
-}
-
-async function compressImageWithoutQualityLoss(inputPath, id, maxDimension = 1600) {
+async function compressImageWithoutQualityLoss(inputPath, id, maxDimension = 3840) {
   const masterName = `${id}.webp`;
   const thumbName = `${id}-thumb.webp`;
   const masterPath = path.join(UPLOADS_DIR, masterName);
@@ -179,25 +147,49 @@ async function compressImageWithoutQualityLoss(inputPath, id, maxDimension = 160
   const pipeline = sharp(inputPath, { failOn: 'none', limitInputPixels: false }).rotate();
   const meta = await pipeline.metadata();
 
-  const TARGET_MASTER_BYTES = 50 * 1024; // Strictly under 50 KB
-  const TARGET_THUMB_BYTES = 25 * 1024;  // Ultra-fast under 25 KB
+  // Preserve full crisp resolution (up to 4K 3840px) with zero resolution-breaking downscale
+  await pipeline
+    .clone()
+    .resize({
+      width: maxDimension,
+      height: maxDimension,
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
+    .webp({
+      quality: 90,
+      alphaQuality: 95,
+      effort: 6,
+      smartSubsample: true,
+    })
+    .toFile(masterPath);
 
-  const masterBuf = await encodeUnderTargetSize(pipeline, TARGET_MASTER_BYTES, maxDimension);
-  fs.writeFileSync(masterPath, masterBuf);
-
-  const thumbBuf = await encodeUnderTargetSize(pipeline, TARGET_THUMB_BYTES, 720);
-  fs.writeFileSync(thumbPath, thumbBuf);
+  // Fast crisp thumbnail for gallery grid
+  await pipeline
+    .clone()
+    .resize({
+      width: 1000,
+      height: 1000,
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
+    .webp({
+      quality: 84,
+      effort: 5,
+      smartSubsample: true,
+    })
+    .toFile(thumbPath);
 
   const masterMeta = await sharp(masterPath).metadata();
-  const compressedSize = masterBuf.length;
+  const compressedSize = fs.statSync(masterPath).size;
 
   safeUnlink(inputPath);
 
   return {
     imageUrl: `/uploads/${masterName}`,
     thumbUrl: `/uploads/thumbs/${thumbName}`,
-    width: masterMeta.width || meta.width || 1200,
-    height: masterMeta.height || meta.height || 900,
+    width: masterMeta.width || meta.width || 1600,
+    height: masterMeta.height || meta.height || 1200,
     originalSize,
     compressedSize,
   };
@@ -404,7 +396,7 @@ app.post('/api/banner', requireAdmin, upload.single('bannerImage'), async (req, 
 
     if (req.file) {
       const id = `banner-${Date.now()}`;
-      const processed = await compressImageWithoutQualityLoss(req.file.path, id, 1600);
+      const processed = await compressImageWithoutQualityLoss(req.file.path, id, 3840);
       if (db.banner.imageUrl?.startsWith('/uploads/')) {
         safeUnlink(path.join(UPLOADS_DIR, db.banner.imageUrl.replace('/uploads/', '')));
       }

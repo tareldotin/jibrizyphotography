@@ -356,15 +356,29 @@ export default function AdminApp() {
   };
 
   const deletePhoto = async (id) => {
-    const target = await resolveWriteBase();
-    if (!target) return notify('Start local server (npm start) to delete photos.');
-    const res = await fetch(`${target}/api/photos/${id}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.ok) {
-      fetchGallery(target);
-      notify('Photo removed from website');
+    try {
+      const target = await resolveWriteBase();
+      if (!target) return notify('Start local server (npm start) to delete photos.');
+      const res = await fetch(`${target}/api/photos/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          handleLogout();
+          return notify('Session expired — please sign in again.');
+        }
+        return notify(err.error || 'Failed to delete photo');
+      }
+      setData((prev) => ({
+        ...prev,
+        photos: prev.photos.filter((p) => p.id !== id),
+      }));
+      await fetchGallery(target);
+      notify('Photo deleted & syncing to live website!');
+    } catch {
+      notify('Network error while deleting photo');
     }
   };
 
@@ -792,9 +806,10 @@ export default function AdminApp() {
                             className="w-full h-full object-cover"
                           />
                           <button
+                            type="button"
                             onClick={() => deletePhoto(photo.id)}
                             title="Delete Photo"
-                            className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-rose-500/80 hover:bg-rose-500 text-white flex items-center justify-center cursor-pointer"
+                            className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-rose-500/90 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
