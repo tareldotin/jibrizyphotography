@@ -227,7 +227,7 @@ export default function AdminApp() {
     if (ok) {
       notify(`Connected to ${ok.settings?.siteName || cleaned}`);
     } else {
-      notify('Could not reach website API at that URL');
+      notify('Could not reach local server. Run "npm start" on your PC.');
     }
   };
 
@@ -250,7 +250,7 @@ export default function AdminApp() {
       setPinInput('');
       notify('Admin Studio unlocked');
     } catch {
-      setAuthError('Cannot connect to website API. Check Website URL above.');
+      setAuthError('Local server is not running. Start it with "npm start" or click Connect Local PC.');
     }
   };
 
@@ -532,11 +532,11 @@ export default function AdminApp() {
               <div className="w-16 h-16 rounded-full ios-glass flex items-center justify-center mb-5">
                 <Lock className="w-7 h-7 text-sky-300" />
               </div>
-              <h2 className="font-display text-2xl font-bold">Unlock Admin Studio</h2>
+              <h2 className="font-display text-2xl font-bold">Unlock Local Admin Studio</h2>
               <p className="text-xs sm:text-sm text-white/60 mt-1.5 max-w-sm">
-                Enter your Admin PIN to publish unlimited photos, update banners, and manage collections on{' '}
-                <span className="text-sky-300">{apiBase}</span>. (Default PIN:{' '}
-                <code className="text-sky-300">2525</code>)
+                No API keys needed! Enter your Local Studio PIN (Default:{' '}
+                <code className="text-sky-300 font-bold">2525</code>) to manage{' '}
+                <span className="text-sky-300">{apiBase}</span>.
               </p>
               <form onSubmit={handleLogin} className="mt-6 w-full max-w-xs space-y-3">
                 <input
