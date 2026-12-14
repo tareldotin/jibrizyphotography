@@ -288,7 +288,12 @@ export default function AdminApp() {
         fetchGallery();
         notify(`Published ${res.photos?.length || 0} photo(s) to live website!`);
       } else {
-        notify('Upload failed. Check connection or Admin PIN.');
+        try {
+          const err = JSON.parse(xhr.responseText);
+          notify(err.error || 'Upload failed. Check connection or login.');
+        } catch {
+          notify('Upload failed. Check connection or login.');
+        }
       }
     };
 
