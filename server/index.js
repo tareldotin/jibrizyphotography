@@ -328,8 +328,8 @@ app.delete('/api/photos/:id', requireAdmin, (req, res) => {
   res.json({ deleted: true, id: req.params.id });
 });
 
-// Download Photo (Full Quality)
-app.get('/api/photos/:id/download', (req, res) => {
+// Download Photo (Full Quality PNG)
+app.get('/api/photos/:id/download', async (req, res) => {
   const db = readDB();
   const photo = db.photos.find((p) => p.id === req.params.id);
   if (!photo) return res.status(404).json({ error: 'Photo not found' });
@@ -339,7 +339,14 @@ app.get('/api/photos/:id/download', (req, res) => {
   if (photo.imageUrl?.startsWith('/uploads/')) {
     const filePath = path.join(UPLOADS_DIR, photo.imageUrl.replace('/uploads/', ''));
     if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'File missing' });
-    return res.download(filePath, `${safeTitle}.webp`);
+    try {
+      const pngBuffer = await sharp(filePath).png().toBuffer();
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeTitle}.png"`);
+      return res.send(pngBuffer);
+    } catch {
+      return res.download(filePath, `${safeTitle}.webp`);
+    }
   }
 
   // Remote sample image fallback

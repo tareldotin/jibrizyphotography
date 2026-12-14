@@ -24,35 +24,55 @@ export async function sharePhoto(photo, notify) {
   }
 }
 
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
 export async function downloadPhoto(photo, notify) {
   const safeName =
     (photo.title || 'jibrizy-photo').replace(/[^a-zA-Z0-9-_ ]/g, '').trim() || 'jibrizy-photo';
 
-  if (photo.imageUrl?.startsWith('/uploads/')) {
-    const a = document.createElement('a');
-    a.href = `/api/photos/${encodeURIComponent(photo.id)}/download`;
-    a.download = `${safeName}.webp`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    notify?.('Downloading full-quality capture...');
-    return;
-  }
-
-  // Fallback for external/sample images
   try {
-    notify?.('Preparing high-res download...');
-    const res = await fetch(photo.imageUrl);
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
+    notify?.('Preparing PNG download...');
+    const img = await loadImage(photo.imageUrl);
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || img.width;
+    canvas.height = img.naturalHeight || img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+
+    const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!pngBlob) throw new Error('PNG conversion failed');
+
+    const url = URL.createObjectURL(pngBlob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${safeName}.jpg`;
+    a.download = `${safeName}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    notify?.('Downloaded as PNG!');
   } catch {
-    window.open(photo.imageUrl, '_blank', 'noopener,noreferrer');
+    try {
+      const res = await fetch(photo.imageUrl);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeName}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch {
+      window.open(photo.imageUrl, '_blank', 'noopener,noreferrer');
+    }
   }
 }
