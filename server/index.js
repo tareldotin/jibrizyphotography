@@ -1,0 +1,396 @@
+import express from 'express';
+import cors from 'cors';
+import compression from 'compression';
+import multer from 'multer';
+import sharp from 'sharp';
+import path from 'path';
+import fs from 'fs';
+import os from 'os';
+import crypto from 'crypto';
+import { v4 as uuidv4 } from 'uuid';
+import { fileURLToPath } from 'url';
+import { readDB, writeDB, UPLOADS_DIR, THUMBS_DIR } from './storage.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const TMP_DIR = path.join(UPLOADS_DIR, 'tmp');
+const DIST_DIR = path.join(__dirname, '..', 'dist');
+
+if (!fs.existsSync(TMP_DIR)) {
+  fs.mkdirSync(TMP_DIR, { recursive: true });
+}
+
+const app = express();
+const PORT = Number(process.env.PORT) || 3000;
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+
+app.use(cors());
+app.use(compression());
+app.use(express.json({ limit: '50mb' }));
+
+app.use(
+  '/uploads',
+  express.static(UPLOADS_DIR, {
+    maxAge: '365d',
+    immutable: true,
+  })
+);
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, TMP_DIR),
+    filename: (_req, file, cb) => cb(null, `${uuidv4()}-${Date.now()}${path.extname(file.originalname)}`),
+  }),
+  limits: {
+    fileSize: 300 * 1024 * 1024, // 300MB per photo, unlimited count
+  },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed'));
+    }
+  },
+});
+
+function createToken(pin) {
+  return crypto.createHmac('sha256', SESSION_SECRET).update(String(pin)).digest('hex');
+}
+
+function requireAdmin(req, res, next) {
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  const db = readDB();
+  const expected = createToken(db.settings.adminPin);
+  if (!token || token !== expected) {
+    return res.status(401).json({ error: 'Unauthorized: Invalid admin session' });
+  }
+  next();
+}
+
+function getLocalIPs() {
+  const interfaces = os.networkInterfaces();
+  const ips = [];
+  for (const name of Object.keys(interfaces)) {
+    for (const iface of interfaces[name] || []) {
+      if (iface.family === 'IPv4' && !iface.internal) {
+        ips.push(iface.address);
+      }
+    }
+  }
+  return ips;
+}
+
+function safeUnlink(filePath) {
+  try {
+    if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  } catch {
+    // ignore cleanup error
+  }
+}
+
+async function compressImageWithoutQualityLoss(inputPath, id, maxDimension = 3840) {
+  const masterName = `${id}.webp`;
+  const thumbName = `${id}-thumb.webp`;
+  const masterPath = path.join(UPLOADS_DIR, masterName);
+  const thumbPath = path.join(THUMBS_DIR, thumbName);
+
+  const originalStat = fs.statSync(inputPath);
+  const originalSize = originalStat.size;
+
+  const pipeline = sharp(inputPath, { failOn: 'none', limitInputPixels: false }).rotate();
+  const meta = await pipeline.metadata();
+
+  // Preserve crisp ultra-HD resolution (up to 4K / 3840px longest edge) without upscaling
+  await pipeline
+    .clone()
+    .resize({
+      width: maxDimension,
+      height: maxDimension,
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
+    .webp({
+      quality: 92,
+      alphaQuality: 95,
+      effort: 5,
+      smartSubsample: true,
+    })
+    .toFile(masterPath);
+
+  // Fast thumbnail for smooth gallery browsing
+  await pipeline
+    .clone()
+    .resize({
+      width: 960,
+      height: 960,
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
+    .webp({
+      quality: 84,
+      effort: 4,
+      smartSubsample: true,
+    })
+    .toFile(thumbPath);
+
+  const masterMeta = await sharp(masterPath).metadata();
+  const compressedSize = fs.statSync(masterPath).size;
+
+  safeUnlink(inputPath);
+
+  return {
+    imageUrl: `/uploads/${masterName}`,
+    thumbUrl: `/uploads/thumbs/${thumbName}`,
+    width: masterMeta.width || meta.width || 1600,
+    height: masterMeta.height || meta.height || 1200,
+    originalSize,
+    compressedSize,
+  };
+}
+
+// Public Gallery & Site Config
+app.get('/api/gallery', (_req, res) => {
+  const db = readDB();
+  const { adminPin: _pin, ...publicSettings } = db.settings;
+  res.json({
+    settings: publicSettings,
+    banner: db.banner,
+    collections: db.collections,
+    photos: db.photos,
+  });
+});
+
+// Admin Login
+app.post('/api/auth/login', (req, res) => {
+  const { pin } = req.body || {};
+  const db = readDB();
+  if (!pin || String(pin) !== String(db.settings.adminPin)) {
+    return res.status(401).json({ error: 'Incorrect Admin PIN' });
+  }
+  res.json({ token: createToken(db.settings.adminPin) });
+});
+
+app.get('/api/auth/verify', requireAdmin, (_req, res) => {
+  res.json({ valid: true });
+});
+
+// Network / Local Multi-Device Info
+app.get('/api/network-info', requireAdmin, (_req, res) => {
+  const ips = getLocalIPs();
+  res.json({
+    port: PORT,
+    urls: ips.map((ip) => `http://${ip}:${PORT}`),
+    adminUrls: ips.map((ip) => `http://${ip}:${PORT}/#admin`),
+  });
+});
+
+// Unlimited Photo Upload + Auto Visually-Lossless Compression
+app.post('/api/photos/upload', requireAdmin, upload.array('photos'), async (req, res) => {
+  const files = req.files || [];
+  if (!files.length) {
+    return res.status(400).json({ error: 'No photos uploaded' });
+  }
+
+  try {
+    const db = readDB();
+    const {
+      collectionId = db.collections[0]?.id || 'portraits',
+      trending = 'false',
+      featured = 'false',
+      newArrival = 'true',
+      device = 'Samsung S25 Ultra',
+      caption = '',
+      customTitle = '',
+    } = req.body || {};
+
+    const createdPhotos = [];
+
+    for (const file of files) {
+      const id = uuidv4();
+      const processed = await compressImageWithoutQualityLoss(file.path, id);
+      const baseName = path.parse(file.originalname).name.replace(/[-_]+/g, ' ').trim();
+      const title =
+        files.length === 1 && customTitle?.trim()
+          ? customTitle.trim()
+          : baseName || 'Untitled Capture';
+
+      const photo = {
+        id,
+        title,
+        caption: caption?.trim() || `Captured on ${device}`,
+        collectionId,
+        imageUrl: processed.imageUrl,
+        thumbUrl: processed.thumbUrl,
+        trending: trending === 'true' || trending === true,
+        featured: featured === 'true' || featured === true,
+        newArrival: newArrival === 'true' || newArrival === true,
+        width: processed.width,
+        height: processed.height,
+        originalSize: processed.originalSize,
+        compressedSize: processed.compressedSize,
+        device,
+        createdAt: new Date().toISOString(),
+      };
+
+      db.photos.unshift(photo);
+      createdPhotos.push(photo);
+    }
+
+    writeDB(db);
+    res.json({ photos: createdPhotos });
+  } catch (err) {
+    for (const f of files) safeUnlink(f.path);
+    console.error('Upload error:', err);
+    res.status(500).json({ error: err.message || 'Failed to process uploaded images' });
+  }
+});
+
+// Update Photo Metadata / Flags
+app.patch('/api/photos/:id', requireAdmin, (req, res) => {
+  const db = readDB();
+  const idx = db.photos.findIndex((p) => p.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Photo not found' });
+
+  const allowed = ['title', 'caption', 'collectionId', 'trending', 'featured', 'newArrival', 'device'];
+  for (const key of allowed) {
+    if (req.body[key] !== undefined) {
+      db.photos[idx][key] = req.body[key];
+    }
+  }
+  writeDB(db);
+  res.json({ photo: db.photos[idx] });
+});
+
+// Delete Photo
+app.delete('/api/photos/:id', requireAdmin, (req, res) => {
+  const db = readDB();
+  const photo = db.photos.find((p) => p.id === req.params.id);
+  if (!photo) return res.status(404).json({ error: 'Photo not found' });
+
+  if (photo.imageUrl?.startsWith('/uploads/')) {
+    safeUnlink(path.join(__dirname, photo.imageUrl));
+  }
+  if (photo.thumbUrl?.startsWith('/uploads/')) {
+    safeUnlink(path.join(__dirname, photo.thumbUrl));
+  }
+
+  db.photos = db.photos.filter((p) => p.id !== req.params.id);
+  writeDB(db);
+  res.json({ deleted: true, id: req.params.id });
+});
+
+// Download Photo (Full Quality)
+app.get('/api/photos/:id/download', (req, res) => {
+  const db = readDB();
+  const photo = db.photos.find((p) => p.id === req.params.id);
+  if (!photo) return res.status(404).json({ error: 'Photo not found' });
+
+  const safeTitle = (photo.title || 'jibrizy-photo').replace(/[^a-zA-Z0-9-_ ]/g, '').trim() || 'jibrizy-photo';
+
+  if (photo.imageUrl?.startsWith('/uploads/')) {
+    const filePath = path.join(__dirname, photo.imageUrl);
+    if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'File missing' });
+    return res.download(filePath, `${safeTitle}.webp`);
+  }
+
+  // Remote sample image fallback
+  res.redirect(photo.imageUrl);
+});
+
+// Collections CRUD
+app.post('/api/collections', requireAdmin, (req, res) => {
+  const { name, description = '' } = req.body || {};
+  if (!name?.trim()) return res.status(400).json({ error: 'Collection name is required' });
+
+  const db = readDB();
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const id = db.collections.some((c) => c.id === slug) ? `${slug}-${Date.now().toString(36)}` : slug || uuidv4();
+
+  const collection = { id, name: name.trim(), description: description.trim() };
+  db.collections.push(collection);
+  writeDB(db);
+  res.json({ collection });
+});
+
+app.delete('/api/collections/:id', requireAdmin, (req, res) => {
+  const db = readDB();
+  if (db.collections.length <= 1) {
+    return res.status(400).json({ error: 'At least one collection must remain' });
+  }
+  db.collections = db.collections.filter((c) => c.id !== req.params.id);
+  const fallbackId = db.collections[0].id;
+  db.photos = db.photos.map((p) => (p.collectionId === req.params.id ? { ...p, collectionId: fallbackId } : p));
+  writeDB(db);
+  res.json({ deleted: true });
+});
+
+// Update Hero Banner (image + text)
+app.post('/api/banner', requireAdmin, upload.single('bannerImage'), async (req, res) => {
+  try {
+    const db = readDB();
+    const { title, subtitle, description, badge } = req.body || {};
+
+    if (req.file) {
+      const id = `banner-${Date.now()}`;
+      const processed = await compressImageWithoutQualityLoss(req.file.path, id, 3840);
+      if (db.banner.imageUrl?.startsWith('/uploads/')) {
+        safeUnlink(path.join(__dirname, db.banner.imageUrl));
+      }
+      db.banner.imageUrl = processed.imageUrl;
+    }
+
+    if (title !== undefined) db.banner.title = title;
+    if (subtitle !== undefined) db.banner.subtitle = subtitle;
+    if (description !== undefined) db.banner.description = description;
+    if (badge !== undefined) db.banner.badge = badge;
+
+    writeDB(db);
+    res.json({ banner: db.banner });
+  } catch (err) {
+    if (req.file) safeUnlink(req.file.path);
+    res.status(500).json({ error: err.message || 'Failed to update banner' });
+  }
+});
+
+// Update Site Settings
+app.patch('/api/settings', requireAdmin, (req, res) => {
+  const db = readDB();
+  const allowed = ['siteName', 'tagline', 'email', 'phone', 'whatsapp', 'adminPin'];
+  for (const key of allowed) {
+    if (req.body[key] !== undefined && String(req.body[key]).trim() !== '') {
+      db.settings[key] = String(req.body[key]).trim();
+    }
+  }
+  writeDB(db);
+  const { adminPin: _pin, ...publicSettings } = db.settings;
+  res.json({ settings: publicSettings, token: createToken(db.settings.adminPin) });
+});
+
+// Serve Frontend in Production
+if (fs.existsSync(DIST_DIR)) {
+  app.use(express.static(DIST_DIR));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+    res.sendFile(path.join(DIST_DIR, 'index.html'));
+  });
+}
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(500).json({ error: err.message || 'Server error' });
+});
+
+app.listen(PORT, '0.0.0.0', () => {
+  const ips = getLocalIPs();
+  console.log('\n✨ Jibrizy Photography Server Running!');
+  console.log(`   Local:   http://localhost:${PORT}`);
+  for (const ip of ips) {
+    console.log(`   Network: http://${ip}:${PORT}  (Open on Phone / Tablet / Any Device)`);
+  }
+  console.log('');
+});

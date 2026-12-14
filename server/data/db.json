@@ -1,0 +1,153 @@
+{
+  "settings": {
+    "siteName": "Jibrizy Photography",
+    "tagline": "Shoot on Samsung S25 Ultra",
+    "email": "jibinyesudasan1@gmail.com",
+    "phone": "+91 8848595795",
+    "whatsapp": "918848595792",
+    "adminPin": "2525"
+  },
+  "banner": {
+    "imageUrl": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2000&q=85",
+    "title": "Jibrizy Photography",
+    "subtitle": "Shoot on Samsung S25 Ultra",
+    "description": "Capturing raw emotion, golden light, and ultra-sharp details through mobile & pro-grade optics.",
+    "badge": "Pro Visuals • Samsung S25 Ultra"
+  },
+  "collections": [
+    {
+      "id": "portraits",
+      "name": "Portraits",
+      "description": "Expressive human stories & natural light"
+    },
+    {
+      "id": "nature",
+      "name": "Nature & Landscapes",
+      "description": "Epic horizons, mist & golden hours"
+    },
+    {
+      "id": "nightography",
+      "name": "Nightography",
+      "description": "Low-light clarity & neon reflections"
+    },
+    {
+      "id": "street",
+      "name": "Street & Urban",
+      "description": "Candid city rhythm & geometry"
+    },
+    {
+      "id": "macro",
+      "name": "Macro & Details",
+      "description": "Microscopic textures & crisp depth"
+    },
+    {
+      "id": "architecture",
+      "name": "Architecture",
+      "description": "Minimal lines & dramatic shadows"
+    }
+  ],
+  "photos": [
+    {
+      "id": "sample-1",
+      "title": "Golden Mist Over the Ridge",
+      "caption": "Captured at dawn with 200MP ProRAW clarity.",
+      "collectionId": "nature",
+      "imageUrl": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1800&q=88",
+      "thumbUrl": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=82",
+      "trending": true,
+      "featured": true,
+      "newArrival": true,
+      "width": 1800,
+      "height": 1200,
+      "originalSize": 6420000,
+      "compressedSize": 980000,
+      "device": "Samsung S25 Ultra",
+      "createdAt": "2026-12-14T06:38:43.098Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Neon Rain Reflections",
+      "caption": "Hand-held Nightography mode with zero noise.",
+      "collectionId": "nightography",
+      "imageUrl": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1800&q=88",
+      "thumbUrl": "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=82",
+      "trending": true,
+      "featured": true,
+      "newArrival": true,
+      "width": 1800,
+      "height": 1200,
+      "originalSize": 5890000,
+      "compressedSize": 870000,
+      "device": "Samsung S25 Ultra",
+      "createdAt": "2026-12-14T03:38:43.098Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Editorial Velvet Portrait",
+      "caption": "3x Optical Telephoto portrait bokeh.",
+      "collectionId": "portraits",
+      "imageUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1600&q=88",
+      "thumbUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=82",
+      "trending": true,
+      "featured": false,
+      "newArrival": true,
+      "width": 1200,
+      "height": 1500,
+      "originalSize": 5120000,
+      "compressedSize": 740000,
+      "device": "Samsung S25 Ultra",
+      "createdAt": "2026-12-13T22:38:43.098Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Minimalist Glass & Steel",
+      "caption": "Ultra-wide architectural symmetry.",
+      "collectionId": "architecture",
+      "imageUrl": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=88",
+      "thumbUrl": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=82",
+      "trending": false,
+      "featured": true,
+      "newArrival": false,
+      "width": 1800,
+      "height": 1200,
+      "originalSize": 4750000,
+      "compressedSize": 690000,
+      "device": "Samsung S25 Ultra",
+      "createdAt": "2026-12-13T08:38:43.098Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Dewdrop Macro Symphony",
+      "caption": "Razor-sharp macro focus on morning dew.",
+      "collectionId": "macro",
+      "imageUrl": "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1800&q=88",
+      "thumbUrl": "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=900&q=82",
+      "trending": false,
+      "featured": true,
+      "newArrival": true,
+      "width": 1800,
+      "height": 1200,
+      "originalSize": 4980000,
+      "compressedSize": 710000,
+      "device": "Samsung S25 Ultra",
+      "createdAt": "2026-12-13T02:38:43.098Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Subway Motion Blur",
+      "caption": "Long exposure street frame in motion.",
+      "collectionId": "street",
+      "imageUrl": "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1800&q=88",
+      "thumbUrl": "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=900&q=82",
+      "trending": true,
+      "featured": false,
+      "newArrival": false,
+      "width": 1800,
+      "height": 1200,
+      "originalSize": 5340000,
+      "compressedSize": 810000,
+      "device": "Samsung S25 Ultra",
+      "createdAt": "2026-12-12T08:38:43.098Z"
+    }
+  ]
+}

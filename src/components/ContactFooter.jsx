@@ -1,0 +1,80 @@
+import { Mail, Phone, MessageCircle, Camera } from 'lucide-react';
+
+export default function ContactFooter({ settings }) {
+  const email = settings?.email || 'jibinyesudasan1@gmail.com';
+  const phone = settings?.phone || '+91 8848595795';
+  const wa = settings?.whatsapp || '918848595792';
+
+  return (
+    <footer id="contact" className="pt-12 pb-24 sm:pb-16 px-4 sm:px-6 max-w-7xl mx-auto">
+      <div className="ios-glass rounded-[32px] p-6 sm:p-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div>
+            <div className="flex items-center gap-2.5 mb-2">
+              <div className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
+                <Camera className="w-4 h-4 text-sky-300" />
+              </div>
+              <span className="font-display font-bold text-lg">
+                {settings?.siteName || 'Jibrizy Photography'}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-sky-300/90 font-medium">
+              {settings?.tagline || 'Shoot on Samsung S25 Ultra'}
+            </p>
+            <p className="mt-2 text-xs text-white/50">
+              High-end mobile & professional photography portfolio.
+            </p>
+          </div>
+
+          <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <a
+              href={`mailto:${email}`}
+              className="ios-glass-card rounded-2xl p-4 hover:border-sky-400/40 transition-all flex items-center gap-3"
+            >
+              <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center shrink-0">
+                <Mail className="w-4 h-4 text-sky-300" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] text-white/50">Email</div>
+                <div className="text-xs font-medium text-white truncate">{email}</div>
+              </div>
+            </a>
+
+            <a
+              href={`tel:${phone.replace(/\s+/g, '')}`}
+              className="ios-glass-card rounded-2xl p-4 hover:border-violet-400/40 transition-all flex items-center gap-3"
+            >
+              <div className="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-400/25 flex items-center justify-center shrink-0">
+                <Phone className="w-4 h-4 text-violet-300" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] text-white/50">Call</div>
+                <div className="text-xs font-medium text-white truncate">{phone}</div>
+              </div>
+            </a>
+
+            <a
+              href={`https://wa.me/${String(wa).replace(/[^0-9]/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ios-glass-card rounded-2xl p-4 hover:border-emerald-400/40 transition-all flex items-center gap-3"
+            >
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center shrink-0">
+                <MessageCircle className="w-4 h-4 text-emerald-300" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] text-white/50">WhatsApp</div>
+                <div className="text-xs font-medium text-white truncate">+91 8848595792</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/45">
+          <span>© {new Date().getFullYear()} Jibrizy Photography. All rights reserved.</span>
+          <span>iOS Liquid Glass UI • Auto-Lossless Optimized</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
