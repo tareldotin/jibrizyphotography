@@ -255,7 +255,7 @@ export default function AdminApp() {
     for (const candidate of ['http://localhost:3000', 'http://127.0.0.1:3000']) {
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const timer = setTimeout(() => ctrl.abort(), 1800);
         const res = await fetch(`${candidate}/api/gallery`, { signal: ctrl.signal });
         clearTimeout(timer);
         if (res.ok) return candidate;
@@ -263,7 +263,32 @@ export default function AdminApp() {
         // try next
       }
     }
-    return null;
+    // Fallback to Vercel's own API (for mobile / any device anywhere)
+    return apiBase;
+  };
+
+  const preCompressForFastUpload = async (file) => {
+    try {
+      const bmp = await createImageBitmap(file);
+      const maxDim = 3840;
+      const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+      const w = Math.round(bmp.width * scale);
+      const h = Math.round(bmp.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bmp, 0, 0, w, h);
+      bmp.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.92));
+      if (blob && blob.size < file.size) {
+        const base = file.name.replace(/\.[^.]+$/, '');
+        return new File([blob], `${base}.webp`, { type: 'image/webp' });
+      }
+    } catch {
+      // fallback to original file
+    }
+    return file;
   };
 
   const handleUpload = async () => {
@@ -275,11 +300,12 @@ export default function AdminApp() {
     }
 
     setUploading(true);
-    setUploadProgress(0);
+    setUploadProgress(5);
     setLastResults([]);
 
+    const optimizedFiles = await Promise.all(selectedFiles.map(preCompressForFastUpload));
     const fd = new FormData();
-    for (const file of selectedFiles) {
+    for (const file of optimizedFiles) {
       fd.append('photos', file);
     }
     fd.append('collectionId', uploadMeta.collectionId);

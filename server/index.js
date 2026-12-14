@@ -85,11 +85,16 @@ function requireAdmin(req, res, next) {
 }
 
 let publishInFlight = false;
+let publishPending = false;
 let lastPublishStatus = { state: 'idle', message: 'Ready to sync', at: null };
 
 function publishToLiveGit() {
-  if (publishInFlight) return Promise.resolve(lastPublishStatus);
+  if (publishInFlight) {
+    publishPending = true;
+    return Promise.resolve(lastPublishStatus);
+  }
   publishInFlight = true;
+  publishPending = false;
   lastPublishStatus = { state: 'syncing', message: 'Publishing to GitHub / Vercel...', at: new Date().toISOString() };
 
   return new Promise((resolve) => {
@@ -108,6 +113,10 @@ function publishToLiveGit() {
           message: 'Synced to GitHub! Vercel is updating your live website.',
           at: new Date().toISOString(),
         };
+      }
+      if (publishPending) {
+        publishPending = false;
+        publishToLiveGit();
       }
       resolve(lastPublishStatus);
     });
@@ -147,38 +156,38 @@ async function compressImageWithoutQualityLoss(inputPath, id, maxDimension = 384
   const pipeline = sharp(inputPath, { failOn: 'none', limitInputPixels: false }).rotate();
   const meta = await pipeline.metadata();
 
-  // Preserve full crisp resolution (up to 4K 3840px) with zero resolution-breaking downscale
-  await pipeline
-    .clone()
-    .resize({
-      width: maxDimension,
-      height: maxDimension,
-      fit: 'inside',
-      withoutEnlargement: true,
-    })
-    .webp({
-      quality: 90,
-      alphaQuality: 95,
-      effort: 6,
-      smartSubsample: true,
-    })
-    .toFile(masterPath);
-
-  // Fast crisp thumbnail for gallery grid
-  await pipeline
-    .clone()
-    .resize({
-      width: 1000,
-      height: 1000,
-      fit: 'inside',
-      withoutEnlargement: true,
-    })
-    .webp({
-      quality: 84,
-      effort: 5,
-      smartSubsample: true,
-    })
-    .toFile(thumbPath);
+  // Preserve full crisp resolution (up to 4K 3840px) with fast WebP encoding
+  await Promise.all([
+    pipeline
+      .clone()
+      .resize({
+        width: maxDimension,
+        height: maxDimension,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .webp({
+        quality: 90,
+        alphaQuality: 95,
+        effort: 2,
+        smartSubsample: true,
+      })
+      .toFile(masterPath),
+    pipeline
+      .clone()
+      .resize({
+        width: 1000,
+        height: 1000,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .webp({
+        quality: 82,
+        effort: 2,
+        smartSubsample: true,
+      })
+      .toFile(thumbPath),
+  ]);
 
   const masterMeta = await sharp(masterPath).metadata();
   const compressedSize = fs.statSync(masterPath).size;
@@ -253,38 +262,37 @@ app.post('/api/photos/upload', requireAdmin, upload.array('photos'), async (req,
       customTitle = '',
     } = req.body || {};
 
-    const createdPhotos = [];
+    const createdPhotos = await Promise.all(
+      files.map(async (file) => {
+        const id = uuidv4();
+        const processed = await compressImageWithoutQualityLoss(file.path, id);
+        const baseName = path.parse(file.originalname).name.replace(/[-_]+/g, ' ').trim();
+        const title =
+          files.length === 1 && customTitle?.trim()
+            ? customTitle.trim()
+            : baseName || 'Untitled Capture';
 
-    for (const file of files) {
-      const id = uuidv4();
-      const processed = await compressImageWithoutQualityLoss(file.path, id);
-      const baseName = path.parse(file.originalname).name.replace(/[-_]+/g, ' ').trim();
-      const title =
-        files.length === 1 && customTitle?.trim()
-          ? customTitle.trim()
-          : baseName || 'Untitled Capture';
+        return {
+          id,
+          title,
+          caption: caption?.trim() || `Captured on ${device}`,
+          collectionId,
+          imageUrl: processed.imageUrl,
+          thumbUrl: processed.thumbUrl,
+          trending: trending === 'true' || trending === true,
+          featured: featured === 'true' || featured === true,
+          newArrival: newArrival === 'true' || newArrival === true,
+          width: processed.width,
+          height: processed.height,
+          originalSize: processed.originalSize,
+          compressedSize: processed.compressedSize,
+          device,
+          createdAt: new Date().toISOString(),
+        };
+      })
+    );
 
-      const photo = {
-        id,
-        title,
-        caption: caption?.trim() || `Captured on ${device}`,
-        collectionId,
-        imageUrl: processed.imageUrl,
-        thumbUrl: processed.thumbUrl,
-        trending: trending === 'true' || trending === true,
-        featured: featured === 'true' || featured === true,
-        newArrival: newArrival === 'true' || newArrival === true,
-        width: processed.width,
-        height: processed.height,
-        originalSize: processed.originalSize,
-        compressedSize: processed.compressedSize,
-        device,
-        createdAt: new Date().toISOString(),
-      };
-
-      db.photos.unshift(photo);
-      createdPhotos.push(photo);
-    }
+    db.photos.unshift(...createdPhotos);
 
     writeDB(db);
     publishToLiveGit();
