@@ -180,7 +180,7 @@
       "imageUrl": "/uploads/8e179685-034c-44aa-9e07-bea120d7fcec.webp",
       "thumbUrl": "/uploads/thumbs/8e179685-034c-44aa-9e07-bea120d7fcec-thumb.webp",
       "trending": false,
-      "featured": false,
+      "featured": true,
       "newArrival": true,
       "width": 2880,
       "height": 3840,
