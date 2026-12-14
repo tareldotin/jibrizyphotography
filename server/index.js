@@ -31,7 +31,7 @@ if (!fs.existsSync(TMP_DIR)) {
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const SESSION_SECRET = process.env.SESSION_SECRET || 'jibrizy-vercel-session-secret-2026';
 
 app.use(cors());
 app.use(compression());

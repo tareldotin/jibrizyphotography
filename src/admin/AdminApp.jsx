@@ -250,8 +250,28 @@ export default function AdminApp() {
     setToken('');
   };
 
-  const handleUpload = () => {
+  const resolveWriteBase = async () => {
+    if (!apiBase.includes('vercel.app')) return apiBase;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 1500);
+      const res = await fetch('http://localhost:3000/api/gallery', { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) return 'http://localhost:3000';
+    } catch {
+      // localhost not running
+    }
+    return null;
+  };
+
+  const handleUpload = async () => {
     if (!selectedFiles.length || uploading) return;
+    const targetBase = await resolveWriteBase();
+    if (!targetBase) {
+      notify('Start your local server (npm start) on your PC to upload & publish photos.');
+      return;
+    }
+
     setUploading(true);
     setUploadProgress(0);
     setLastResults([]);
@@ -269,7 +289,7 @@ export default function AdminApp() {
     fd.append('newArrival', String(uploadMeta.newArrival));
 
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${apiBase}/api/photos/upload`);
+    xhr.open('POST', `${targetBase}/api/photos/upload`);
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
     xhr.upload.onprogress = (e) => {
@@ -285,7 +305,7 @@ export default function AdminApp() {
         setLastResults(res.photos || []);
         setSelectedFiles([]);
         if (fileInputRef.current) fileInputRef.current.value = '';
-        fetchGallery();
+        fetchGallery(targetBase);
         notify(`Published ${res.photos?.length || 0} photo(s) to live website!`);
       } else {
         try {
@@ -306,7 +326,9 @@ export default function AdminApp() {
   };
 
   const toggleFlag = async (photo, field) => {
-    const res = await fetch(`${apiBase}/api/photos/${photo.id}`, {
+    const target = await resolveWriteBase();
+    if (!target) return notify('Start local server (npm start) to edit photos.');
+    const res = await fetch(`${target}/api/photos/${photo.id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -314,11 +336,13 @@ export default function AdminApp() {
       },
       body: JSON.stringify({ [field]: !photo[field] }),
     });
-    if (res.ok) fetchGallery();
+    if (res.ok) fetchGallery(target);
   };
 
   const changeCollection = async (photo, collectionId) => {
-    const res = await fetch(`${apiBase}/api/photos/${photo.id}`, {
+    const target = await resolveWriteBase();
+    if (!target) return notify('Start local server (npm start) to edit photos.');
+    const res = await fetch(`${target}/api/photos/${photo.id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -326,22 +350,26 @@ export default function AdminApp() {
       },
       body: JSON.stringify({ collectionId }),
     });
-    if (res.ok) fetchGallery();
+    if (res.ok) fetchGallery(target);
   };
 
   const deletePhoto = async (id) => {
-    const res = await fetch(`${apiBase}/api/photos/${id}`, {
+    const target = await resolveWriteBase();
+    if (!target) return notify('Start local server (npm start) to delete photos.');
+    const res = await fetch(`${target}/api/photos/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     });
     if (res.ok) {
-      fetchGallery();
+      fetchGallery(target);
       notify('Photo removed from website');
     }
   };
 
   const saveBanner = async (e) => {
     e.preventDefault();
+    const target = await resolveWriteBase();
+    if (!target) return notify('Start local server (npm start) to update banner.');
     setSavingBanner(true);
     try {
       const fd = new FormData();
@@ -351,14 +379,14 @@ export default function AdminApp() {
       fd.append('badge', bannerForm.badge);
       fd.append('description', bannerForm.description);
 
-      const res = await fetch(`${apiBase}/api/banner`, {
+      const res = await fetch(`${target}/api/banner`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body: fd,
       });
       if (res.ok) {
         setBannerFile(null);
-        fetchGallery();
+        fetchGallery(target);
         notify('Live website banner updated!');
       }
     } finally {
@@ -369,7 +397,9 @@ export default function AdminApp() {
   const createCollection = async (e) => {
     e.preventDefault();
     if (!newColName.trim()) return;
-    const res = await fetch(`${apiBase}/api/collections`, {
+    const target = await resolveWriteBase();
+    if (!target) return notify('Start local server (npm start) to manage collections.');
+    const res = await fetch(`${target}/api/collections`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -380,18 +410,20 @@ export default function AdminApp() {
     if (res.ok) {
       setNewColName('');
       setNewColDesc('');
-      fetchGallery();
+      fetchGallery(target);
       notify('Collection added!');
     }
   };
 
   const deleteCollection = async (id) => {
-    const res = await fetch(`${apiBase}/api/collections/${id}`, {
+    const target = await resolveWriteBase();
+    if (!target) return notify('Start local server (npm start) to manage collections.');
+    const res = await fetch(`${target}/api/collections/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     });
     if (res.ok) {
-      fetchGallery();
+      fetchGallery(target);
       notify('Collection removed');
     } else {
       const err = await res.json();
@@ -401,7 +433,9 @@ export default function AdminApp() {
 
   const saveSettings = async (e) => {
     e.preventDefault();
-    const res = await fetch(`${apiBase}/api/settings`, {
+    const target = await resolveWriteBase();
+    if (!target) return notify('Start local server (npm start) to save settings.');
+    const res = await fetch(`${target}/api/settings`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
