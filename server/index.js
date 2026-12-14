@@ -390,15 +390,6 @@ app.post('/api/banner', requireAdmin, upload.single('bannerImage'), async (req, 
         safeUnlink(path.join(UPLOADS_DIR, db.banner.imageUrl.replace('/uploads/', '')));
       }
       db.banner.imageUrl = processed.imageUrl;
-
-      // Also update social/WhatsApp share preview banner (1200x630 JPEG)
-      const masterPath = path.join(UPLOADS_DIR, `${id}.webp`);
-      const ogPath = path.join(ROOT_DIR, 'public', 'og-banner.jpg');
-      await sharp(masterPath)
-        .rotate()
-        .resize(1200, 630, { fit: 'cover' })
-        .jpeg({ quality: 88, mozjpeg: true })
-        .toFile(ogPath);
     }
 
     if (title !== undefined) db.banner.title = title;
