@@ -282,7 +282,7 @@
       "imageUrl": "/uploads/5c09f296-a597-4330-93dd-8ca52c380e2f.webp",
       "thumbUrl": "/uploads/thumbs/5c09f296-a597-4330-93dd-8ca52c380e2f-thumb.webp",
       "trending": false,
-      "featured": false,
+      "featured": true,
       "newArrival": true,
       "width": 2880,
       "height": 3840,
