@@ -33,9 +33,65 @@
       "id": "macro",
       "name": "Macro & Details",
       "description": "Microscopic textures & crisp depth"
+    },
+    {
+      "id": "wildlife",
+      "name": "Wildlife",
+      "description": "A curated collection of wildlife, pets, and animal species."
     }
   ],
   "photos": [
+    {
+      "id": "e7c6903b-e3b6-4b95-bcce-4d95df0965f6",
+      "title": "pexels jibin yesudasan 2153859944 40525391",
+      "caption": "Captured on Samsung S25 Ultra",
+      "collectionId": "nature",
+      "imageUrl": "/uploads/e7c6903b-e3b6-4b95-bcce-4d95df0965f6.webp",
+      "thumbUrl": "/uploads/thumbs/e7c6903b-e3b6-4b95-bcce-4d95df0965f6-thumb.webp",
+      "trending": false,
+      "featured": false,
+      "newArrival": true,
+      "width": 2880,
+      "height": 3840,
+      "originalSize": 857080,
+      "compressedSize": 938820,
+      "device": "Samsung S25 Ultra",
+      "createdAt": "2026-12-14T11:36:18.004Z"
+    },
+    {
+      "id": "b32616fc-bd16-442c-b801-ec5ac4277e50",
+      "title": "pexels jibin yesudasan 2153859944 40525390",
+      "caption": "Captured on Samsung S25 Ultra",
+      "collectionId": "nature",
+      "imageUrl": "/uploads/b32616fc-bd16-442c-b801-ec5ac4277e50.webp",
+      "thumbUrl": "/uploads/thumbs/b32616fc-bd16-442c-b801-ec5ac4277e50-thumb.webp",
+      "trending": false,
+      "featured": false,
+      "newArrival": true,
+      "width": 2880,
+      "height": 3840,
+      "originalSize": 805573,
+      "compressedSize": 888312,
+      "device": "Samsung S25 Ultra",
+      "createdAt": "2026-12-14T11:36:15.991Z"
+    },
+    {
+      "id": "7bdb1457-c22d-43a1-ae66-6081931de3e2",
+      "title": "pexels jibin yesudasan 2153859944 40518294",
+      "caption": "Captured on Samsung S25 Ultra",
+      "collectionId": "nature",
+      "imageUrl": "/uploads/7bdb1457-c22d-43a1-ae66-6081931de3e2.webp",
+      "thumbUrl": "/uploads/thumbs/7bdb1457-c22d-43a1-ae66-6081931de3e2-thumb.webp",
+      "trending": false,
+      "featured": false,
+      "newArrival": true,
+      "width": 2162,
+      "height": 3840,
+      "originalSize": 2280249,
+      "compressedSize": 1574942,
+      "device": "Samsung S25 Ultra",
+      "createdAt": "2026-12-14T11:36:14.493Z"
+    },
     {
       "id": "e4de6e2a-f202-4b84-a297-a9de08cc729d",
       "title": "pexels jibin yesudasan 2153859944 40518292",
