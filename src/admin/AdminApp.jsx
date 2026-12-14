@@ -30,10 +30,13 @@ function formatBytes(bytes) {
 }
 
 function getDefaultWebsiteUrl() {
+  const host = window.location.hostname || 'localhost';
+  const isRemoteHost = host !== 'localhost' && host !== '127.0.0.1';
   const saved = localStorage.getItem('jibrizy_website_url');
-  if (saved) return saved;
+  if (saved && !(isRemoteHost && saved.includes('localhost'))) {
+    return saved;
+  }
   if (window.location.port === '4000') {
-    const host = window.location.hostname || 'localhost';
     return `http://${host}:3000`;
   }
   return window.location.origin;
@@ -47,7 +50,8 @@ export default function AdminApp() {
   const [syncingLive, setSyncingLive] = useState(false);
 
   const [token, setToken] = useState(() => localStorage.getItem('jibrizy_admin_token') || '');
-  const [pinInput, setPinInput] = useState('');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [tab, setTab] = useState('upload');
   const [toast, setToast] = useState(null);
@@ -103,7 +107,7 @@ export default function AdminApp() {
     email: '',
     phone: '',
     whatsapp: '',
-    adminPin: '',
+    adminPassword: '',
   });
 
   const notify = useCallback((msg) => {
@@ -164,7 +168,7 @@ export default function AdminApp() {
       email: data.settings?.email || '',
       phone: data.settings?.phone || '',
       whatsapp: data.settings?.whatsapp || '',
-      adminPin: '',
+      adminPassword: '',
     });
   }, [data]);
 
@@ -204,19 +208,6 @@ export default function AdminApp() {
     }
   };
 
-  const handleConnectLocalPC = async () => {
-    const local = 'http://localhost:3000';
-    localStorage.setItem('jibrizy_website_url', local);
-    setUrlInput(local);
-    setWebsiteUrl(local);
-    const ok = await fetchGallery(local);
-    if (ok) {
-      notify('Connected to your Local PC!');
-    } else {
-      notify('Start your local server first (npm start)');
-    }
-  };
-
   const handleConnectUrl = async (e) => {
     e.preventDefault();
     const cleaned = urlInput.trim().replace(/\/+$/, '');
@@ -238,19 +229,19 @@ export default function AdminApp() {
       const res = await fetch(`${apiBase}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: pinInput }),
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
       });
       const json = await res.json();
       if (!res.ok) {
-        setAuthError(json.error || 'Invalid PIN');
+        setAuthError(json.error || 'Invalid email or password');
         return;
       }
       localStorage.setItem('jibrizy_admin_token', json.token);
       setToken(json.token);
-      setPinInput('');
+      setLoginPassword('');
       notify('Admin Studio unlocked');
     } catch {
-      setAuthError('Local server is not running. Start it with "npm start" or click Connect Local PC.');
+      setAuthError('Server unreachable. Make sure the server is running and you are on the same network.');
     }
   };
 
@@ -419,7 +410,7 @@ export default function AdminApp() {
         localStorage.setItem('jibrizy_admin_token', json.token);
         setToken(json.token);
       }
-      setSettingsForm((s) => ({ ...s, adminPin: '' }));
+      setSettingsForm((s) => ({ ...s, adminPassword: '' }));
       fetchGallery();
       notify('Website settings saved!');
     }
@@ -513,15 +504,6 @@ export default function AdminApp() {
               <RefreshCw className="w-3.5 h-3.5" />
               Connect
             </button>
-            {!connected && (
-              <button
-                type="button"
-                onClick={handleConnectLocalPC}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold text-xs hover:bg-sky-500/30 transition-all cursor-pointer shrink-0"
-              >
-                Connect Local PC
-              </button>
-            )}
           </form>
         </div>
 
@@ -532,27 +514,31 @@ export default function AdminApp() {
               <div className="w-16 h-16 rounded-full ios-glass flex items-center justify-center mb-5">
                 <Lock className="w-7 h-7 text-sky-300" />
               </div>
-              <h2 className="font-display text-2xl font-bold">Unlock Local Admin Studio</h2>
-              <p className="text-xs sm:text-sm text-white/60 mt-1.5 max-w-sm">
-                No API keys needed! Enter your Local Studio PIN (Default:{' '}
-                <code className="text-sky-300 font-bold">2525</code>) to manage{' '}
-                <span className="text-sky-300">{apiBase}</span>.
-              </p>
+              <h2 className="font-display text-2xl font-bold">Admin Studio Login</h2>
               <form onSubmit={handleLogin} className="mt-6 w-full max-w-xs space-y-3">
                 <input
-                  type="password"
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="Enter Admin PIN"
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="Admin Email"
                   autoFocus
-                  className="w-full px-4 py-3 rounded-2xl bg-white/8 border border-white/15 text-center text-base tracking-widest text-white focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+                  className="w-full px-4 py-3 rounded-2xl bg-white/8 border border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+                />
+                <input
+                  type="password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Password"
+                  className="w-full px-4 py-3 rounded-2xl bg-white/8 border border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-sky-400/50"
                 />
                 {authError && <p className="text-xs text-rose-400">{authError}</p>}
                 <button
                   type="submit"
                   className="w-full py-3 rounded-full bg-white text-slate-950 font-semibold text-sm hover:bg-sky-100 transition-all cursor-pointer"
                 >
-                  Unlock Studio
+                  Sign In
                 </button>
               </form>
             </div>
@@ -1054,13 +1040,13 @@ export default function AdminApp() {
                         </div>
                         <div>
                           <label className="block text-xs text-white/65 mb-1">
-                            New Admin PIN (Optional)
+                            New Admin Password (Optional)
                           </label>
                           <input
                             type="password"
-                            value={settingsForm.adminPin}
+                            value={settingsForm.adminPassword}
                             onChange={(e) =>
-                              setSettingsForm({ ...settingsForm, adminPin: e.target.value })
+                              setSettingsForm({ ...settingsForm, adminPassword: e.target.value })
                             }
                             placeholder="Leave blank to keep"
                             className="w-full px-3.5 py-2 rounded-xl bg-white/6 border border-white/15 text-sm"

@@ -62,15 +62,18 @@ const upload = multer({
   },
 });
 
-function createToken(pin) {
-  return crypto.createHmac('sha256', SESSION_SECRET).update(String(pin)).digest('hex');
+function createToken(email, password) {
+  return crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(`${String(email).toLowerCase()}:${String(password)}`)
+    .digest('hex');
 }
 
 function requireAdmin(req, res, next) {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
   const secret = readSecret();
-  const expected = createToken(secret.adminPin);
+  const expected = createToken(secret.adminEmail, secret.adminPassword);
   if (!token || token !== expected) {
     return res.status(401).json({ error: 'Unauthorized: Invalid admin session' });
   }
@@ -201,12 +204,16 @@ app.get('/api/gallery', (_req, res) => {
 
 // Admin Login
 app.post('/api/auth/login', (req, res) => {
-  const { pin } = req.body || {};
+  const { email, password } = req.body || {};
   const secret = readSecret();
-  if (!pin || String(pin) !== String(secret.adminPin)) {
-    return res.status(401).json({ error: 'Incorrect Admin PIN' });
+  const emailOk =
+    email && String(email).trim().toLowerCase() === String(secret.adminEmail).trim().toLowerCase();
+  const passOk = password && String(password) === String(secret.adminPassword);
+
+  if (!emailOk || !passOk) {
+    return res.status(401).json({ error: 'Invalid email or password' });
   }
-  res.json({ token: createToken(secret.adminPin) });
+  res.json({ token: createToken(secret.adminEmail, secret.adminPassword) });
 });
 
 app.get('/api/auth/verify', requireAdmin, (_req, res) => {
@@ -409,13 +416,13 @@ app.patch('/api/settings', requireAdmin, (req, res) => {
     }
   }
   const secret = readSecret();
-  if (req.body.adminPin && String(req.body.adminPin).trim() !== '') {
-    secret.adminPin = String(req.body.adminPin).trim();
+  if (req.body.adminPassword && String(req.body.adminPassword).trim() !== '') {
+    secret.adminPassword = String(req.body.adminPassword).trim();
     writeSecret(secret);
   }
   writeDB(db);
   publishToLiveGit();
-  res.json({ settings: db.settings, token: createToken(secret.adminPin) });
+  res.json({ settings: db.settings, token: createToken(secret.adminEmail, secret.adminPassword) });
 });
 
 // Manual Publish / Sync Status

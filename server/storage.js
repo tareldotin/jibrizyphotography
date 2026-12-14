@@ -21,7 +21,8 @@ for (const dir of [DATA_DIR, UPLOADS_DIR, THUMBS_DIR, SECRET_DIR]) {
 }
 
 const DEFAULT_SECRET = {
-  adminPin: '2525',
+  adminEmail: 'tareldotin@gmail.com',
+  adminPassword: 'Jbjibin70',
 };
 
 const DEFAULT_DB = {
@@ -57,7 +58,16 @@ export function readSecret() {
     return structuredClone(DEFAULT_SECRET);
   }
   try {
-    return JSON.parse(fs.readFileSync(SECRET_PATH, 'utf-8'));
+    const parsed = JSON.parse(fs.readFileSync(SECRET_PATH, 'utf-8'));
+    if (!parsed.adminEmail || !parsed.adminPassword) {
+      const migrated = {
+        adminEmail: parsed.adminEmail || DEFAULT_SECRET.adminEmail,
+        adminPassword: parsed.adminPassword || DEFAULT_SECRET.adminPassword,
+      };
+      fs.writeFileSync(SECRET_PATH, JSON.stringify(migrated, null, 2), 'utf-8');
+      return migrated;
+    }
+    return parsed;
   } catch {
     return structuredClone(DEFAULT_SECRET);
   }
