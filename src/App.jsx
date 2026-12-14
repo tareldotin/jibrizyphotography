@@ -217,6 +217,15 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
 
+        {activeSection !== 'new-arrivals' && (
+          <NewArrivalsSection
+            photos={data.photos}
+            collectionsMap={collectionsMap}
+            onSelectPhoto={setSelectedPhoto}
+            onNotify={notify}
+          />
+        )}
+
         <EnquirySection whatsappNumber={data.settings?.whatsapp} />
       </main>
 
