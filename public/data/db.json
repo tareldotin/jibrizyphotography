@@ -316,7 +316,7 @@
       "imageUrl": "/uploads/fd70f46f-4402-4134-9e31-5d48e0ad1124.webp",
       "thumbUrl": "/uploads/thumbs/fd70f46f-4402-4134-9e31-5d48e0ad1124-thumb.webp",
       "trending": false,
-      "featured": false,
+      "featured": true,
       "newArrival": true,
       "width": 2880,
       "height": 3840,
