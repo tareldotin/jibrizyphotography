@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Camera, Lock, Menu, X, Sparkles } from 'lucide-react';
+import { Camera, Menu, X, Sparkles } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'Trending', href: '#trending' },
@@ -11,7 +11,7 @@ const NAV_ITEMS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export default function Navbar({ siteName, onOpenAdmin }) {
+export default function Navbar({ siteName }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -71,15 +71,6 @@ export default function Navbar({ siteName, onOpenAdmin }) {
               <Sparkles className="w-3.5 h-3.5 text-sky-600" />
               Book Shoot
             </a>
-
-            <button
-              onClick={onOpenAdmin}
-              title="Admin Panel"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ios-glass-pill text-white/85 hover:text-white hover:bg-white/15 transition-all cursor-pointer"
-            >
-              <Lock className="w-3.5 h-3.5 text-sky-300" />
-              <span className="hidden sm:inline">Admin</span>
-            </button>
 
             <button
               onClick={() => setMobileOpen((v) => !v)}

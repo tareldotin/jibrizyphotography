@@ -11,7 +11,6 @@ import EnquirySection from './components/EnquirySection';
 import ContactFooter from './components/ContactFooter';
 import LightboxModal from './components/LightboxModal';
 import WhatsAppPopup from './components/WhatsAppPopup';
-import AdminPanel from './components/AdminPanel';
 
 export default function App() {
   const [loadingDone, setLoadingDone] = useState(false);
@@ -37,7 +36,6 @@ export default function App() {
 
   const [activeCollection, setActiveCollection] = useState('all');
   const [selectedPhoto, setSelectedPhoto] = useState(null);
-  const [adminOpen, setAdminOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
   const notify = useCallback((msg) => {
@@ -67,9 +65,6 @@ export default function App() {
       if (sharedId) {
         const found = json.photos?.find((p) => p.id === sharedId);
         if (found) setSelectedPhoto(found);
-      }
-      if (window.location.hash === '#admin') {
-        setAdminOpen(true);
       }
     });
   }, [fetchGallery]);
@@ -103,10 +98,7 @@ export default function App() {
         />
       )}
 
-      <Navbar
-        siteName={data.settings?.siteName}
-        onOpenAdmin={() => setAdminOpen(true)}
-      />
+      <Navbar siteName={data.settings?.siteName} />
 
       <main>
         <HeroBanner
@@ -164,14 +156,6 @@ export default function App() {
         collectionName={selectedPhoto ? collectionsMap[selectedPhoto.collectionId]?.name : ''}
         onClose={() => setSelectedPhoto(null)}
         onNavigate={navigateLightbox}
-        onNotify={notify}
-      />
-
-      <AdminPanel
-        open={adminOpen}
-        onClose={() => setAdminOpen(false)}
-        data={data}
-        onRefresh={fetchGallery}
         onNotify={notify}
       />
 
