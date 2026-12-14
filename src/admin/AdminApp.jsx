@@ -44,6 +44,7 @@ export default function AdminApp() {
   const [urlInput, setUrlInput] = useState(getDefaultWebsiteUrl);
   const [connected, setConnected] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  const [syncingLive, setSyncingLive] = useState(false);
 
   const [token, setToken] = useState(() => localStorage.getItem('jibrizy_admin_token') || '');
   const [pinInput, setPinInput] = useState('');
@@ -185,6 +186,36 @@ export default function AdminApp() {
         setToken('');
       });
   }, [token, connected, apiBase]);
+
+  const handleSyncLive = async () => {
+    if (!token || syncingLive) return;
+    setSyncingLive(true);
+    try {
+      const res = await fetch(`${apiBase}/api/publish`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = await res.json();
+      notify(json.message || 'Synced to live website!');
+    } catch {
+      notify('Could not trigger live sync');
+    } finally {
+      setSyncingLive(false);
+    }
+  };
+
+  const handleConnectLocalPC = async () => {
+    const local = 'http://localhost:3000';
+    localStorage.setItem('jibrizy_website_url', local);
+    setUrlInput(local);
+    setWebsiteUrl(local);
+    const ok = await fetchGallery(local);
+    if (ok) {
+      notify('Connected to your Local PC!');
+    } else {
+      notify('Start your local server first (npm start)');
+    }
+  };
 
   const handleConnectUrl = async (e) => {
     e.preventDefault();
@@ -416,7 +447,17 @@ export default function AdminApp() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              {token && connected && (
+                <button
+                  onClick={handleSyncLive}
+                  disabled={syncingLive}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-xs font-semibold text-emerald-200 hover:bg-emerald-400/30 transition-all cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${syncingLive ? 'animate-spin' : ''}`} />
+                  {syncingLive ? 'Syncing Live...' : 'Sync Live to Vercel'}
+                </button>
+              )}
               <a
                 href={apiBase}
                 target="_blank"
@@ -472,6 +513,15 @@ export default function AdminApp() {
               <RefreshCw className="w-3.5 h-3.5" />
               Connect
             </button>
+            {!connected && (
+              <button
+                type="button"
+                onClick={handleConnectLocalPC}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold text-xs hover:bg-sky-500/30 transition-all cursor-pointer shrink-0"
+              >
+                Connect Local PC
+              </button>
+            )}
           </form>
         </div>
 

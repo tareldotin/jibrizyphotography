@@ -7,14 +7,23 @@ import path from 'path';
 import fs from 'fs';
 import os from 'os';
 import crypto from 'crypto';
+import { exec } from 'child_process';
 import { v4 as uuidv4 } from 'uuid';
 import { fileURLToPath } from 'url';
-import { readDB, writeDB, UPLOADS_DIR, THUMBS_DIR } from './storage.js';
+import {
+  readDB,
+  writeDB,
+  readSecret,
+  writeSecret,
+  UPLOADS_DIR,
+  THUMBS_DIR,
+} from './storage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const TMP_DIR = path.join(UPLOADS_DIR, 'tmp');
-const DIST_DIR = path.join(__dirname, '..', 'dist');
+const ROOT_DIR = path.join(__dirname, '..');
+const TMP_DIR = path.join(__dirname, 'tmp');
+const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 if (!fs.existsSync(TMP_DIR)) {
   fs.mkdirSync(TMP_DIR, { recursive: true });
@@ -60,12 +69,42 @@ function createToken(pin) {
 function requireAdmin(req, res, next) {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  const db = readDB();
-  const expected = createToken(db.settings.adminPin);
+  const secret = readSecret();
+  const expected = createToken(secret.adminPin);
   if (!token || token !== expected) {
     return res.status(401).json({ error: 'Unauthorized: Invalid admin session' });
   }
   next();
+}
+
+let publishInFlight = false;
+let lastPublishStatus = { state: 'idle', message: 'Ready to sync', at: null };
+
+function publishToLiveGit() {
+  if (publishInFlight) return Promise.resolve(lastPublishStatus);
+  publishInFlight = true;
+  lastPublishStatus = { state: 'syncing', message: 'Publishing to GitHub / Vercel...', at: new Date().toISOString() };
+
+  return new Promise((resolve) => {
+    const cmd = 'git add public/data/db.json public/uploads && (git diff --cached --quiet || (git commit -m "Publish photography updates" && git push origin main))';
+    exec(cmd, { cwd: ROOT_DIR }, (err, _stdout, stderr) => {
+      publishInFlight = false;
+      if (err) {
+        lastPublishStatus = {
+          state: 'error',
+          message: stderr?.trim() || err.message || 'Git push failed',
+          at: new Date().toISOString(),
+        };
+      } else {
+        lastPublishStatus = {
+          state: 'published',
+          message: 'Synced to GitHub! Vercel is updating your live website.',
+          at: new Date().toISOString(),
+        };
+      }
+      resolve(lastPublishStatus);
+    });
+  });
 }
 
 function getLocalIPs() {
@@ -152,9 +191,8 @@ async function compressImageWithoutQualityLoss(inputPath, id, maxDimension = 384
 // Public Gallery & Site Config
 app.get('/api/gallery', (_req, res) => {
   const db = readDB();
-  const { adminPin: _pin, ...publicSettings } = db.settings;
   res.json({
-    settings: publicSettings,
+    settings: db.settings,
     banner: db.banner,
     collections: db.collections,
     photos: db.photos,
@@ -164,11 +202,11 @@ app.get('/api/gallery', (_req, res) => {
 // Admin Login
 app.post('/api/auth/login', (req, res) => {
   const { pin } = req.body || {};
-  const db = readDB();
-  if (!pin || String(pin) !== String(db.settings.adminPin)) {
+  const secret = readSecret();
+  if (!pin || String(pin) !== String(secret.adminPin)) {
     return res.status(401).json({ error: 'Incorrect Admin PIN' });
   }
-  res.json({ token: createToken(db.settings.adminPin) });
+  res.json({ token: createToken(secret.adminPin) });
 });
 
 app.get('/api/auth/verify', requireAdmin, (_req, res) => {
@@ -238,6 +276,7 @@ app.post('/api/photos/upload', requireAdmin, upload.array('photos'), async (req,
     }
 
     writeDB(db);
+    publishToLiveGit();
     res.json({ photos: createdPhotos });
   } catch (err) {
     for (const f of files) safeUnlink(f.path);
@@ -259,6 +298,7 @@ app.patch('/api/photos/:id', requireAdmin, (req, res) => {
     }
   }
   writeDB(db);
+  publishToLiveGit();
   res.json({ photo: db.photos[idx] });
 });
 
@@ -269,14 +309,15 @@ app.delete('/api/photos/:id', requireAdmin, (req, res) => {
   if (!photo) return res.status(404).json({ error: 'Photo not found' });
 
   if (photo.imageUrl?.startsWith('/uploads/')) {
-    safeUnlink(path.join(__dirname, photo.imageUrl));
+    safeUnlink(path.join(UPLOADS_DIR, photo.imageUrl.replace('/uploads/', '')));
   }
   if (photo.thumbUrl?.startsWith('/uploads/')) {
-    safeUnlink(path.join(__dirname, photo.thumbUrl));
+    safeUnlink(path.join(UPLOADS_DIR, photo.thumbUrl.replace('/uploads/', '')));
   }
 
   db.photos = db.photos.filter((p) => p.id !== req.params.id);
   writeDB(db);
+  publishToLiveGit();
   res.json({ deleted: true, id: req.params.id });
 });
 
@@ -289,7 +330,7 @@ app.get('/api/photos/:id/download', (req, res) => {
   const safeTitle = (photo.title || 'jibrizy-photo').replace(/[^a-zA-Z0-9-_ ]/g, '').trim() || 'jibrizy-photo';
 
   if (photo.imageUrl?.startsWith('/uploads/')) {
-    const filePath = path.join(__dirname, photo.imageUrl);
+    const filePath = path.join(UPLOADS_DIR, photo.imageUrl.replace('/uploads/', ''));
     if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'File missing' });
     return res.download(filePath, `${safeTitle}.webp`);
   }
@@ -339,7 +380,7 @@ app.post('/api/banner', requireAdmin, upload.single('bannerImage'), async (req, 
       const id = `banner-${Date.now()}`;
       const processed = await compressImageWithoutQualityLoss(req.file.path, id, 3840);
       if (db.banner.imageUrl?.startsWith('/uploads/')) {
-        safeUnlink(path.join(__dirname, db.banner.imageUrl));
+        safeUnlink(path.join(UPLOADS_DIR, db.banner.imageUrl.replace('/uploads/', '')));
       }
       db.banner.imageUrl = processed.imageUrl;
     }
@@ -350,6 +391,7 @@ app.post('/api/banner', requireAdmin, upload.single('bannerImage'), async (req, 
     if (badge !== undefined) db.banner.badge = badge;
 
     writeDB(db);
+    publishToLiveGit();
     res.json({ banner: db.banner });
   } catch (err) {
     if (req.file) safeUnlink(req.file.path);
@@ -360,15 +402,30 @@ app.post('/api/banner', requireAdmin, upload.single('bannerImage'), async (req, 
 // Update Site Settings
 app.patch('/api/settings', requireAdmin, (req, res) => {
   const db = readDB();
-  const allowed = ['siteName', 'tagline', 'email', 'phone', 'whatsapp', 'adminPin'];
+  const allowed = ['siteName', 'tagline', 'email', 'phone', 'whatsapp'];
   for (const key of allowed) {
     if (req.body[key] !== undefined && String(req.body[key]).trim() !== '') {
       db.settings[key] = String(req.body[key]).trim();
     }
   }
+  const secret = readSecret();
+  if (req.body.adminPin && String(req.body.adminPin).trim() !== '') {
+    secret.adminPin = String(req.body.adminPin).trim();
+    writeSecret(secret);
+  }
   writeDB(db);
-  const { adminPin: _pin, ...publicSettings } = db.settings;
-  res.json({ settings: publicSettings, token: createToken(db.settings.adminPin) });
+  publishToLiveGit();
+  res.json({ settings: db.settings, token: createToken(secret.adminPin) });
+});
+
+// Manual Publish / Sync Status
+app.get('/api/publish/status', requireAdmin, (_req, res) => {
+  res.json(lastPublishStatus);
+});
+
+app.post('/api/publish', requireAdmin, async (_req, res) => {
+  const result = await publishToLiveGit();
+  res.json(result);
 });
 
 // Serve Frontend in Production

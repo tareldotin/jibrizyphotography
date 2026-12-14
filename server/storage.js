@@ -4,17 +4,25 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.join(__dirname, '..');
 
-export const DATA_DIR = path.join(__dirname, 'data');
-export const UPLOADS_DIR = path.join(__dirname, 'uploads');
+export const DATA_DIR = path.join(ROOT_DIR, 'public', 'data');
+export const UPLOADS_DIR = path.join(ROOT_DIR, 'public', 'uploads');
 export const THUMBS_DIR = path.join(UPLOADS_DIR, 'thumbs');
 export const DB_PATH = path.join(DATA_DIR, 'db.json');
 
-for (const dir of [DATA_DIR, UPLOADS_DIR, THUMBS_DIR]) {
+export const SECRET_DIR = path.join(__dirname, 'data');
+export const SECRET_PATH = path.join(SECRET_DIR, 'secret.json');
+
+for (const dir of [DATA_DIR, UPLOADS_DIR, THUMBS_DIR, SECRET_DIR]) {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
 }
+
+const DEFAULT_SECRET = {
+  adminPin: '2525',
+};
 
 const DEFAULT_DB = {
   settings: {
@@ -23,7 +31,6 @@ const DEFAULT_DB = {
     email: 'jibinyesudasan1@gmail.com',
     phone: '+91 8848595795',
     whatsapp: '918848595792',
-    adminPin: '2525',
   },
   banner: {
     imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2000&q=85',
@@ -147,8 +154,39 @@ const DEFAULT_DB = {
   ],
 };
 
+export function readSecret() {
+  if (!fs.existsSync(SECRET_PATH)) {
+    fs.writeFileSync(SECRET_PATH, JSON.stringify(DEFAULT_SECRET, null, 2), 'utf-8');
+    return structuredClone(DEFAULT_SECRET);
+  }
+  try {
+    return JSON.parse(fs.readFileSync(SECRET_PATH, 'utf-8'));
+  } catch {
+    return structuredClone(DEFAULT_SECRET);
+  }
+}
+
+export function writeSecret(secret) {
+  fs.writeFileSync(SECRET_PATH, JSON.stringify(secret, null, 2), 'utf-8');
+}
+
 export function readDB() {
   if (!fs.existsSync(DB_PATH)) {
+    // Migrate from legacy server/data/db.json if it exists
+    const legacyPath = path.join(SECRET_DIR, 'db.json');
+    if (fs.existsSync(legacyPath)) {
+      try {
+        const legacy = JSON.parse(fs.readFileSync(legacyPath, 'utf-8'));
+        if (legacy.settings?.adminPin) {
+          writeSecret({ adminPin: legacy.settings.adminPin });
+          delete legacy.settings.adminPin;
+        }
+        fs.writeFileSync(DB_PATH, JSON.stringify(legacy, null, 2), 'utf-8');
+        return legacy;
+      } catch {
+        // fallback to default
+      }
+    }
     fs.writeFileSync(DB_PATH, JSON.stringify(DEFAULT_DB, null, 2), 'utf-8');
     return structuredClone(DEFAULT_DB);
   }
@@ -161,6 +199,9 @@ export function readDB() {
 }
 
 export function writeDB(data) {
+  if (data?.settings?.adminPin) {
+    delete data.settings.adminPin;
+  }
   const tmpPath = `${DB_PATH}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf-8');
   fs.renameSync(tmpPath, DB_PATH);

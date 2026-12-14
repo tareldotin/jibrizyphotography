@@ -52,7 +52,17 @@ export default function App() {
         return json;
       }
     } catch {
-      // ignore initial offline error
+      // fallback to static /data/db.json on Vercel
+    }
+    try {
+      const staticRes = await fetch('/data/db.json');
+      if (staticRes.ok) {
+        const json = await staticRes.json();
+        setData(json);
+        return json;
+      }
+    } catch {
+      // ignore offline error
     }
     return null;
   }, []);

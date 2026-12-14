@@ -1,1 +1,8 @@
 node_modules
+dist
+dist-admin
+server/data
+server/tmp
+server/uploads
+.env
+.DS_Store
