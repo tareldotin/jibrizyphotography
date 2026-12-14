@@ -72,7 +72,7 @@ export default function ContactFooter({ settings }) {
 
         <div className="mt-8 pt-5 border-t border-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
           <span>© {new Date().getFullYear()} Jibrizy Photography. All rights reserved.</span>
-          <span>iOS Liquid Glass UI • Auto-Lossless Optimized</span>
+          <span>Jibin Yesudasan</span>
         </div>
       </div>
     </footer>
