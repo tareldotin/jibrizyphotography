@@ -1,10 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowDownRight, CalendarCheck, Smartphone, Images, Layers } from 'lucide-react';
 
 export default function HeroBanner({ banner, photos = [], stats, onExplore }) {
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 600], [0, 100]);
   const [activeSlide, setActiveSlide] = useState(0);
 
   const slides = useMemo(() => {
@@ -56,8 +54,8 @@ export default function HeroBanner({ banner, photos = [], stats, onExplore }) {
       id="top"
       className="relative min-h-[88vh] sm:min-h-[94vh] flex items-end sm:items-center justify-center overflow-hidden pt-24 pb-12 sm:py-28 px-4 sm:px-6"
     >
-      {/* 4 Live Auto-Rotating Parallax Background Banners (Every 4 Seconds) */}
-      <motion.div style={{ y }} className="absolute inset-0 z-0">
+      {/* 4 Live Auto-Rotating Background Banners (Every 4 Seconds) */}
+      <div className="absolute inset-0 z-0">
         <AnimatePresence mode="sync">
           <motion.div
             key={`${activeSlide}-${current?.imageUrl}`}
@@ -91,7 +89,7 @@ export default function HeroBanner({ banner, photos = [], stats, onExplore }) {
 
         <div className="absolute inset-0 bg-gradient-to-t from-[#030305] via-[#030305]/55 to-[#030305]/25" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#030305]/80 via-transparent to-[#030305]/35" />
-      </motion.div>
+      </div>
 
       {/* Main Smoked Obsidian Glass Hero Container */}
       <div className="relative z-10 w-full max-w-6xl mx-auto">

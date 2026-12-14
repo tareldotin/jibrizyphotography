@@ -5,15 +5,12 @@ import { sharePhoto, downloadPhoto } from '../utils/shareAndDownload';
 export default function PhotoCard({ photo, index = 0, onSelect, onNotify, collectionName }) {
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, y: 28, scale: 0.96 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      whileHover={{ y: -6, scale: 1.015 }}
-      whileTap={{ scale: 0.985 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.35, delay: Math.min(index * 0.03, 0.18), ease: [0.22, 1, 0.36, 1] }}
       onClick={() => onSelect(photo)}
-      className="group relative ios-glass-card rounded-[26px] overflow-hidden cursor-pointer select-none"
+      className="group relative ios-glass-card rounded-[26px] overflow-hidden cursor-pointer select-none transition-transform duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.985]"
     >
       {/* Image */}
       <div className="relative aspect-[4/5] sm:aspect-[4/4.4] overflow-hidden bg-white/5">
@@ -21,7 +18,8 @@ export default function PhotoCard({ photo, index = 0, onSelect, onNotify, collec
           src={photo.thumbUrl || photo.imageUrl}
           alt={photo.title}
           loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
+          decoding="async"
+          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 will-change-transform"
         />
 
         {/* Gradient vignette */}
@@ -31,19 +29,19 @@ export default function PhotoCard({ photo, index = 0, onSelect, onNotify, collec
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
           <div className="flex flex-wrap items-center gap-1.5">
             {photo.trending && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-500/25 border border-amber-400/40 text-amber-200 backdrop-blur-md">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-500/25 border border-amber-400/40 text-amber-200">
                 <Flame className="w-3 h-3 text-amber-300" />
                 Trending
               </span>
             )}
             {photo.newArrival && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-sky-500/25 border border-sky-400/40 text-sky-200 backdrop-blur-md">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-sky-500/25 border border-sky-400/40 text-sky-200">
                 <Sparkles className="w-3 h-3 text-sky-300" />
                 New
               </span>
             )}
             {photo.featured && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-violet-500/25 border border-violet-400/40 text-violet-200 backdrop-blur-md">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-violet-500/25 border border-violet-400/40 text-violet-200">
                 <Star className="w-3 h-3 text-violet-300" />
                 Featured
               </span>
@@ -59,7 +57,7 @@ export default function PhotoCard({ photo, index = 0, onSelect, onNotify, collec
         <div className="absolute bottom-0 left-0 right-0 p-4 flex items-end justify-between gap-3">
           <div className="min-w-0">
             {collectionName && (
-              <span className="text-[10px] uppercase tracking-wider text-sky-300/90 font-semibold block mb-0.5">
+              <span className="text-[10px] uppercase tracking-wider text-amber-300/95 font-semibold block mb-0.5">
                 {collectionName}
               </span>
             )}
@@ -85,7 +83,7 @@ export default function PhotoCard({ photo, index = 0, onSelect, onNotify, collec
             <button
               onClick={() => downloadPhoto(photo, onNotify)}
               title="Download Photo"
-              className="w-9 h-9 rounded-full bg-white text-slate-950 flex items-center justify-center hover:bg-sky-200 hover:scale-105 transition-all shadow-lg cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white text-slate-950 flex items-center justify-center hover:bg-amber-100 hover:scale-105 transition-all shadow-lg cursor-pointer"
             >
               <Download className="w-4 h-4" />
             </button>

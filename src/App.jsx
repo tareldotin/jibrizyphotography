@@ -113,12 +113,6 @@ export default function App() {
         className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-amber-400 via-white to-amber-300 origin-left z-[95] pointer-events-none"
       />
       <div className="ambient-mesh" />
-      {/* Animated Sculptural Light Ribbons */}
-      <motion.div
-        animate={{ rotate: [0, 8, 0], scale: [1, 1.06, 1] }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        className="fixed -top-40 -right-40 w-[680px] h-[680px] rounded-full border border-white/8 bg-gradient-to-br from-white/6 via-amber-500/8 to-transparent blur-[90px] pointer-events-none -z-10"
-      />
 
       {!loadingDone && (
         <LoadingScreen

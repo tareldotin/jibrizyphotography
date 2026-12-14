@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Search, Grid, LayoutGrid, Image as ImageIcon } from 'lucide-react';
 import PhotoCard from './PhotoCard';
 
@@ -142,27 +142,24 @@ export default function GallerySection({
           No photos match this filter yet.
         </div>
       ) : (
-        <motion.div
-          layout
+        <div
           className={`grid gap-4 sm:gap-5 ${
             compactGrid
               ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
               : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
           }`}
         >
-          <AnimatePresence mode="popLayout">
-            {filtered.map((photo, idx) => (
-              <PhotoCard
-                key={photo.id}
-                photo={photo}
-                index={idx}
-                collectionName={collectionsMap[photo.collectionId]?.name}
-                onSelect={onSelectPhoto}
-                onNotify={onNotify}
-              />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+          {filtered.map((photo, idx) => (
+            <PhotoCard
+              key={photo.id}
+              photo={photo}
+              index={idx}
+              collectionName={collectionsMap[photo.collectionId]?.name}
+              onSelect={onSelectPhoto}
+              onNotify={onNotify}
+            />
+          ))}
+        </div>
       )}
     </section>
   );
