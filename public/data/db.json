@@ -95,7 +95,7 @@
       "imageUrl": "/uploads/bc82f155-39e0-4bc2-a68b-7e081540c037.webp",
       "thumbUrl": "/uploads/thumbs/bc82f155-39e0-4bc2-a68b-7e081540c037-thumb.webp",
       "trending": false,
-      "featured": false,
+      "featured": true,
       "newArrival": true,
       "width": 2880,
       "height": 3840,
