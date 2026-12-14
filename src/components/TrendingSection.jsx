@@ -16,22 +16,22 @@ export default function TrendingSection({ photos, collectionsMap, onSelectPhoto,
         className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10"
       >
         <div>
-          <div className="inline-flex items-center gap-2 ios-glass-pill px-3.5 py-1 rounded-full text-xs font-medium text-amber-700 mb-3">
-            <Flame className="w-3.5 h-3.5 text-amber-500" />
+          <div className="inline-flex items-center gap-2 ios-glass-pill px-3.5 py-1 rounded-full text-xs font-medium text-amber-300 mb-3">
+            <Flame className="w-3.5 h-3.5 text-amber-400" />
             <span>Trending & Featured Captures</span>
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
             Most Loved Frames
           </h2>
         </div>
-        <div className="inline-flex items-center gap-2 text-xs text-slate-700 ios-glass-pill px-3.5 py-2 rounded-full self-start sm:self-auto">
-          <Star className="w-3.5 h-3.5 text-violet-600" />
+        <div className="inline-flex items-center gap-2 text-xs text-white/75 ios-glass-pill px-3.5 py-2 rounded-full self-start sm:self-auto">
+          <Star className="w-3.5 h-3.5 text-amber-300" />
           <span>Curated Spotlight ({displayList.length})</span>
         </div>
       </motion.div>
 
       {displayList.length === 0 ? (
-        <div className="ios-glass rounded-3xl p-12 text-center text-slate-600">
+        <div className="ios-glass rounded-3xl p-12 text-center text-white/60">
           No trending captures yet.
         </div>
       ) : (

@@ -77,34 +77,34 @@ export default function HeroBanner({ banner, photos = [], stats, onExplore }) {
               <div
                 className={`w-full h-full bg-gradient-to-br ${
                   activeSlide === 0
-                    ? 'from-white via-sky-100 to-slate-100'
+                    ? 'from-[#030305] via-amber-950/50 to-black'
                     : activeSlide === 1
-                    ? 'from-white via-indigo-100 to-slate-100'
+                    ? 'from-[#030305] via-zinc-900 to-black'
                     : activeSlide === 2
-                    ? 'from-white via-emerald-100 to-slate-100'
-                    : 'from-white via-violet-100 to-slate-100'
+                    ? 'from-[#030305] via-stone-900 to-black'
+                    : 'from-[#030305] via-neutral-900 to-black'
                 }`}
               />
             )}
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#f6f8fc] via-[#f6f8fc]/35 to-white/10" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#f6f8fc]/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#030305] via-[#030305]/55 to-[#030305]/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030305]/80 via-transparent to-[#030305]/35" />
       </motion.div>
 
-      {/* Main iOS Glass Hero Container */}
+      {/* Main Smoked Obsidian Glass Hero Container */}
       <div className="relative z-10 w-full max-w-6xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 36 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 40, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           className="ios-glass rounded-[32px] sm:rounded-[40px] p-6 sm:p-10 lg:p-12 max-w-3xl"
         >
-          {/* Badge + Live Slide Indicator */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div className="inline-flex items-center gap-2 ios-glass-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-900">
-              <Smartphone className="w-3.5 h-3.5 text-sky-600" />
+          {/* Editorial Top Row + Live Slide Indicator */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div className="inline-flex items-center gap-2 ios-glass-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-white/90">
+              <Smartphone className="w-3.5 h-3.5 text-amber-300" />
               <span>{banner?.badge || 'Pro Visuals • Samsung S25 Ultra'}</span>
             </div>
 
@@ -117,8 +117,8 @@ export default function HeroBanner({ banner, photos = [], stats, onExplore }) {
                   aria-label={`Banner ${idx + 1}`}
                   className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                     activeSlide === idx
-                      ? 'w-6 bg-slate-950'
-                      : 'w-1.5 bg-slate-900/25 hover:bg-slate-900/50'
+                      ? 'w-6 bg-white'
+                      : 'w-1.5 bg-white/30 hover:bg-white/60'
                   }`}
                 />
               ))}
@@ -126,74 +126,78 @@ export default function HeroBanner({ banner, photos = [], stats, onExplore }) {
           </div>
 
           {/* Title */}
-          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.04] text-slate-950">
+          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.04] bg-gradient-to-br from-white via-white to-white/70 bg-clip-text text-transparent">
             {banner?.title || 'Jibrizy Photography'}
           </h1>
 
           {/* Tagline */}
-          <p className="mt-3 text-lg sm:text-2xl font-display font-medium text-sky-700 tracking-tight">
+          <p className="mt-3 text-lg sm:text-2xl font-display font-medium text-amber-300/95 tracking-tight">
             {banner?.subtitle || 'Shoot on Samsung S25 Ultra'}
           </p>
 
           {/* Description */}
-          <p className="mt-3 text-sm sm:text-base text-slate-700 max-w-xl leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-white/70 max-w-xl leading-relaxed">
             {banner?.description ||
               'Capturing raw emotion, golden light, and ultra-sharp details through mobile & pro-grade optics.'}
           </p>
 
           {/* CTA Buttons */}
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
               type="button"
               onClick={onExplore}
-              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-slate-950 text-white font-semibold text-sm hover:bg-slate-800 transition-all shadow-lg cursor-pointer"
+              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-black font-semibold text-sm hover:bg-amber-100 transition-all shadow-[0_10px_30px_rgba(255,255,255,0.18)] cursor-pointer"
             >
               Explore Gallery
               <ArrowDownRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:translate-y-0.5 transition-transform" />
-            </button>
+            </motion.button>
 
-            <a
+            <motion.a
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
               href="#enquiry"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ios-glass-pill text-slate-950 font-semibold text-sm hover:bg-white/85 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ios-glass-pill text-white font-semibold text-sm hover:bg-white/15 transition-all"
             >
-              <CalendarCheck className="w-4 h-4 text-sky-600" />
+              <CalendarCheck className="w-4 h-4 text-amber-300" />
               Enquire for Photoshoot
-            </a>
+            </motion.a>
           </div>
 
           {/* Mini Glass Stats */}
-          <div className="mt-8 pt-6 border-t border-slate-900/10 grid grid-cols-3 gap-3 sm:gap-6">
+          <div className="mt-8 pt-6 border-t border-white/12 grid grid-cols-3 gap-3 sm:gap-6">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-white/70 border border-slate-900/10 flex items-center justify-center shrink-0">
-                <Images className="w-4 h-4 text-sky-600" />
+              <div className="w-9 h-9 rounded-2xl bg-white/8 border border-white/12 flex items-center justify-center shrink-0">
+                <Images className="w-4 h-4 text-amber-300" />
               </div>
               <div>
-                <div className="font-display font-bold text-base sm:text-xl text-slate-950">
+                <div className="font-display font-bold text-base sm:text-xl text-white">
                   {stats.totalPhotos}
                 </div>
-                <div className="text-[11px] text-slate-600">Captures</div>
+                <div className="text-[11px] text-white/55">Captures</div>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-white/70 border border-slate-900/10 flex items-center justify-center shrink-0">
-                <Layers className="w-4 h-4 text-violet-600" />
+              <div className="w-9 h-9 rounded-2xl bg-white/8 border border-white/12 flex items-center justify-center shrink-0">
+                <Layers className="w-4 h-4 text-white/85" />
               </div>
               <div>
-                <div className="font-display font-bold text-base sm:text-xl text-slate-950">
+                <div className="font-display font-bold text-base sm:text-xl text-white">
                   {stats.totalCollections}
                 </div>
-                <div className="text-[11px] text-slate-600">Collections</div>
+                <div className="text-[11px] text-white/55">Collections</div>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-white/70 border border-slate-900/10 flex items-center justify-center shrink-0">
-                <Smartphone className="w-4 h-4 text-emerald-600" />
+              <div className="w-9 h-9 rounded-2xl bg-white/8 border border-white/12 flex items-center justify-center shrink-0">
+                <Smartphone className="w-4 h-4 text-amber-300" />
               </div>
               <div>
-                <div className="font-display font-bold text-base sm:text-xl text-slate-950">200MP</div>
-                <div className="text-[11px] text-slate-600">Ultra Clarity</div>
+                <div className="font-display font-bold text-base sm:text-xl text-white">200MP</div>
+                <div className="text-[11px] text-white/55">Ultra Clarity</div>
               </div>
             </div>
           </div>

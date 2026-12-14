@@ -6,9 +6,11 @@ export default function PhotoCard({ photo, index = 0, onSelect, onNotify, collec
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 24, scale: 0.97 }}
+      initial={{ opacity: 0, y: 28, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
+      whileHover={{ y: -6, scale: 1.015 }}
+      whileTap={{ scale: 0.985 }}
+      viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
       onClick={() => onSelect(photo)}
       className="group relative ios-glass-card rounded-[26px] overflow-hidden cursor-pointer select-none"
@@ -76,7 +78,7 @@ export default function PhotoCard({ photo, index = 0, onSelect, onNotify, collec
             <button
               onClick={() => sharePhoto(photo, onNotify)}
               title="Share Photo"
-              className="w-9 h-9 rounded-full ios-glass-pill flex items-center justify-center text-slate-950 hover:bg-white hover:scale-105 transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full ios-glass-pill flex items-center justify-center text-white hover:bg-white/25 hover:scale-105 transition-all cursor-pointer"
             >
               <Share2 className="w-4 h-4" />
             </button>

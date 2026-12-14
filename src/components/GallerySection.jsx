@@ -44,16 +44,16 @@ export default function GallerySection({
         transition={{ duration: 0.6 }}
         className="mb-8"
       >
-        <div className="inline-flex items-center gap-2 ios-glass-pill px-3.5 py-1 rounded-full text-xs font-medium text-emerald-700 mb-3">
-          <ImageIcon className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="inline-flex items-center gap-2 ios-glass-pill px-3.5 py-1 rounded-full text-xs font-medium text-amber-300 mb-3">
+          <ImageIcon className="w-3.5 h-3.5 text-amber-400" />
           <span>Full Gallery Model</span>
         </div>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
               The Complete Archive
             </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
+            <p className="mt-1.5 text-sm text-white/65">
               Tap any frame to view in full resolution, share, or download.
             </p>
           </div>
@@ -61,13 +61,13 @@ export default function GallerySection({
           {/* Search & Layout Toggle */}
           <div className="flex items-center gap-2.5">
             <div className="relative flex-1 sm:w-64">
-              <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search captures..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-full ios-glass-pill text-sm text-slate-950 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                className="w-full pl-10 pr-4 py-2.5 rounded-full ios-glass-pill text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
               />
             </div>
 
@@ -75,7 +75,7 @@ export default function GallerySection({
               type="button"
               onClick={() => setCompactGrid((v) => !v)}
               title="Toggle Grid Density"
-              className="w-10 h-10 rounded-full ios-glass-pill flex items-center justify-center text-slate-800 hover:text-slate-950 shrink-0 cursor-pointer"
+              className="w-10 h-10 rounded-full ios-glass-pill flex items-center justify-center text-white/80 hover:text-white shrink-0 cursor-pointer"
             >
               {compactGrid ? <LayoutGrid className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
             </button>
@@ -91,8 +91,8 @@ export default function GallerySection({
             onClick={() => onSelectCollection('all')}
             className={`px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${
               activeCollection === 'all'
-                ? 'bg-slate-950 text-white shadow-md'
-                : 'ios-glass-pill text-slate-800 hover:text-slate-950'
+                ? 'bg-white text-black shadow-md'
+                : 'ios-glass-pill text-white/75 hover:text-white'
             }`}
           >
             All Collections ({photos.length})
@@ -104,8 +104,8 @@ export default function GallerySection({
               onClick={() => onSelectCollection(col.id)}
               className={`px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${
                 activeCollection === col.id
-                  ? 'bg-slate-950 text-white shadow-md'
-                  : 'ios-glass-pill text-slate-800 hover:text-slate-950'
+                  ? 'bg-white text-black shadow-md'
+                  : 'ios-glass-pill text-white/75 hover:text-white'
               }`}
             >
               {col.name}
@@ -126,8 +126,8 @@ export default function GallerySection({
               onClick={() => setFilterMode(m.id)}
               className={`px-3.5 py-1.5 rounded-full text-[11px] font-medium shrink-0 transition-all cursor-pointer ${
                 filterMode === m.id
-                  ? 'bg-sky-500/15 border border-sky-600/40 text-sky-900 font-semibold'
-                  : 'bg-white/50 border border-slate-900/10 text-slate-700 hover:text-slate-950'
+                  ? 'bg-amber-400/20 border border-amber-400/45 text-amber-200 font-semibold'
+                  : 'bg-white/5 border border-white/10 text-white/60 hover:text-white'
               }`}
             >
               {m.label}
@@ -138,7 +138,7 @@ export default function GallerySection({
 
       {/* Photo Grid */}
       {filtered.length === 0 ? (
-        <div className="ios-glass rounded-3xl p-12 text-center text-slate-600">
+        <div className="ios-glass rounded-3xl p-12 text-center text-white/60">
           No photos match this filter yet.
         </div>
       ) : (

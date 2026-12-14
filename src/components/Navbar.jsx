@@ -51,10 +51,10 @@ export default function Navbar({ siteName, activeSection, onSelectSection }) {
               </span>
             </div>
             <div className="leading-tight">
-              <span className="font-display font-semibold text-sm sm:text-base tracking-tight text-slate-950 block">
+              <span className="font-display font-semibold text-sm sm:text-base tracking-tight text-white block">
                 {siteName || 'Jibrizy Photography'}
               </span>
-              <span className="text-[10px] text-slate-600 font-medium hidden sm:block">
+              <span className="text-[10px] text-amber-300/85 font-medium hidden sm:block">
                 Samsung S25 Ultra
               </span>
             </div>
@@ -71,8 +71,8 @@ export default function Navbar({ siteName, activeSection, onSelectSection }) {
                   onClick={() => handleSectionClick(item.id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-slate-950 text-white font-semibold shadow-sm'
-                      : 'text-slate-800 hover:text-slate-950 hover:bg-slate-900/8'
+                      ? 'bg-white text-black font-semibold shadow-sm'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   {item.label}
@@ -83,7 +83,7 @@ export default function Navbar({ siteName, activeSection, onSelectSection }) {
               <a
                 key={item.href}
                 href={item.href}
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-800 hover:text-slate-950 hover:bg-slate-900/8 transition-all"
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium text-white/75 hover:text-white hover:bg-white/10 transition-all"
               >
                 {item.label}
               </a>
@@ -94,16 +94,16 @@ export default function Navbar({ siteName, activeSection, onSelectSection }) {
           <div className="flex items-center gap-2">
             <a
               href="#enquiry"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-950 text-white hover:bg-slate-800 transition-all shadow-md"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-black hover:bg-amber-100 transition-all shadow-md"
             >
-              <Sparkles className="w-3.5 h-3.5 text-sky-300" />
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
               Book Shoot
             </a>
 
             <button
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle Menu"
-              className="lg:hidden w-9 h-9 rounded-full ios-glass-pill flex items-center justify-center text-slate-950 cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-full ios-glass-pill flex items-center justify-center text-white cursor-pointer"
             >
               {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -129,8 +129,8 @@ export default function Navbar({ siteName, activeSection, onSelectSection }) {
                   onClick={() => handleSectionClick(item.id)}
                   className={`px-4 py-3 rounded-2xl border text-sm font-medium text-center transition-all cursor-pointer ${
                     activeSection === item.id
-                      ? 'bg-slate-950 text-white border-slate-950 font-semibold'
-                      : 'bg-white/60 hover:bg-white/85 border-slate-900/10 text-slate-900'
+                      ? 'bg-white text-black border-white font-semibold'
+                      : 'bg-white/6 hover:bg-white/14 border-white/12 text-white'
                   }`}
                 >
                   {item.label}
@@ -141,7 +141,7 @@ export default function Navbar({ siteName, activeSection, onSelectSection }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="px-4 py-3 rounded-2xl bg-white/60 hover:bg-white/85 border border-slate-900/10 text-sm font-medium text-slate-900 text-center transition-all"
+                  className="px-4 py-3 rounded-2xl bg-white/6 hover:bg-white/14 border border-white/12 text-sm font-medium text-white text-center transition-all"
                 >
                   {item.label}
                 </a>
@@ -150,9 +150,9 @@ export default function Navbar({ siteName, activeSection, onSelectSection }) {
             <a
               href="#enquiry"
               onClick={() => setMobileOpen(false)}
-              className="mt-3 w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-slate-950 text-white font-semibold text-sm"
+              className="mt-3 w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-white text-black font-semibold text-sm"
             >
-              <Sparkles className="w-4 h-4 text-sky-300" />
+              <Sparkles className="w-4 h-4 text-amber-600" />
               Enquire for Photoshoot
             </a>
           </motion.div>

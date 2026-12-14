@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { Flame, Sparkles, Layers, Image as ImageIcon } from 'lucide-react';
 import LoadingScreen from './components/LoadingScreen';
 import Navbar from './components/Navbar';
@@ -102,9 +102,23 @@ export default function App() {
     [selectedPhoto, data.photos]
   );
 
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 24, restDelta: 0.001 });
+
   return (
-    <div className="min-h-screen relative text-slate-950 selection:bg-sky-500/20">
+    <div className="min-h-screen relative text-white selection:bg-amber-400/30">
+      {/* Top Scroll Progress Bar */}
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-amber-400 via-white to-amber-300 origin-left z-[95] pointer-events-none"
+      />
       <div className="ambient-mesh" />
+      {/* Animated Sculptural Light Ribbons */}
+      <motion.div
+        animate={{ rotate: [0, 8, 0], scale: [1, 1.06, 1] }}
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+        className="fixed -top-40 -right-40 w-[680px] h-[680px] rounded-full border border-white/8 bg-gradient-to-br from-white/6 via-amber-500/8 to-transparent blur-[90px] pointer-events-none -z-10"
+      />
 
       {!loadingDone && (
         <LoadingScreen
@@ -152,8 +166,8 @@ export default function App() {
                   onClick={() => setActiveSection(tab.id)}
                   className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-slate-950 text-white shadow-lg'
-                      : 'text-slate-800 hover:text-slate-950 hover:bg-slate-900/8'
+                      ? 'bg-white text-black shadow-lg'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -252,7 +266,7 @@ export default function App() {
             initial={{ opacity: 0, y: 20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.94 }}
-            className="fixed bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2 z-[110] ios-glass-strong px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-slate-950 shadow-2xl whitespace-nowrap"
+            className="fixed bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2 z-[110] ios-glass-strong px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white shadow-2xl whitespace-nowrap"
           >
             {toast}
           </motion.div>

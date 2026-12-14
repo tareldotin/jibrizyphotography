@@ -26,24 +26,24 @@ export default function WhatsAppPopup({ whatsappNumber = '918848595792', siteNam
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="w-[300px] sm:w-[330px] ios-glass-strong rounded-[28px] p-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-900/10">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-                  <MessageCircle className="w-4 h-4 text-emerald-700" />
+                <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
+                  <MessageCircle className="w-4 h-4 text-emerald-300" />
                 </div>
                 <div>
-                  <div className="font-display font-semibold text-sm text-slate-950">
+                  <div className="font-display font-semibold text-sm text-white">
                     {siteName || 'Jibrizy Photography'}
                   </div>
-                  <div className="text-[11px] text-emerald-700 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <div className="text-[11px] text-emerald-300 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     WhatsApp +91 8848595792
                   </div>
                 </div>
               </div>
               <button
                 onClick={() => setOpen(false)}
-                className="w-7 h-7 rounded-full bg-slate-900/8 flex items-center justify-center text-slate-700 hover:text-slate-950 cursor-pointer"
+                className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white/75 hover:text-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -54,13 +54,13 @@ export default function WhatsAppPopup({ whatsappNumber = '918848595792', siteNam
                 rows={3}
                 value={quickMsg}
                 onChange={(e) => setQuickMsg(e.target.value)}
-                className="w-full p-3 rounded-2xl bg-white/70 border border-slate-900/12 text-xs text-slate-950 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-none"
+                className="w-full p-3 rounded-2xl bg-white/6 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 resize-none"
               />
               <button
                 onClick={openWhatsApp}
-                className="mt-2.5 w-full py-2.5 rounded-full bg-slate-950 text-white font-semibold text-xs flex items-center justify-center gap-2 hover:bg-slate-800 transition-all cursor-pointer"
+                className="mt-2.5 w-full py-2.5 rounded-full bg-white text-black font-semibold text-xs flex items-center justify-center gap-2 hover:bg-emerald-100 transition-all cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5 text-emerald-400" />
+                <Send className="w-3.5 h-3.5 text-emerald-600" />
                 Chat on WhatsApp Now
               </button>
             </div>
